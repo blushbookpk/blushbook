@@ -454,7 +454,7 @@ Love, always. ♡</textarea></div>
 </main>
 
 <div class="footer">made with love, <br>  hanni ♡</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 const defaults=[
  ['cover','Happy Anniversary ♡','To my favourite person, happy anniversary. Here is to all our little moments.'],
@@ -732,25 +732,93 @@ function render(){
  document.getElementById('pageCount').textContent=(current+1)+' / '+pages.length;
 }
 
-function downloadPDF(){
- savePage();
- const old=current;
- let content='';
- for(let i=0;i<pages.length;i++){
-  current=i;loadPage();render();
-  content+=`<div class="spread">${document.getElementById('spread').innerHTML}</div>`;
+
+ 
+async function downloadPDF(){
+ if(typeof html2pdf === 'undefined'){
+  alert('Please check your internet connection.');
+  return;
  }
- current=old;loadPage();render();
- const styles=[...document.querySelectorAll('style')].map(s=>s.innerHTML).join('\n');
- const w=window.open('','_blank');
- if(!w){alert('Please allow pop-ups to save your scrapbook.');return}
- w.document.write(`<!DOCTYPE html><html><head><title>Blushbook scrapbook</title><style>${styles}
- @page{size:landscape;margin:0}
- body{margin:0;background:white}
- .spread{width:100vw;height:100vh;aspect-ratio:auto;box-shadow:none;break-after:page}
- </style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);
- w.document.close();
+
+ savePage();
+
+ const old=current;
+ const pdfRoot=document.createElement('div');
+
+ pdfRoot.style.cssText=`
+  position:absolute;
+  left:-12000px;
+  top:0;
+  width:1122px;
+  background:#ffffff;
+ `;
+
+ try {
+  for(let i=0;i<pages.length;i++){
+   current=i;
+   loadPage();
+   render();
+
+   const page=document.getElementById('spread').cloneNode(true);
+
+   page.style.width='1122px';
+   page.style.height='794px';
+   page.style.aspectRatio='auto';
+   page.style.boxShadow='none';
+   page.style.margin='0';
+   page.style.breakAfter=i===pages.length-1?'auto':'page';
+   page.style.pageBreakAfter=i===pages.length-1?'auto':'always';
+
+   const wrapper=document.createElement('div');
+   wrapper.className='pdf-page';
+   wrapper.style.cssText='width:1122px;height:794px;overflow:hidden;';
+   wrapper.appendChild(page);
+
+   pdfRoot.appendChild(wrapper);
+  }
+
+  document.body.appendChild(pdfRoot);
+
+  if(document.fonts && document.fonts.ready){
+   await document.fonts.ready;
+  }
+
+  await html2pdf().set({
+   margin:0,
+   filename:'my-blushbook.pdf',
+   image:{
+    type:'jpeg',
+    quality:0.98
+   },
+   html2canvas:{
+    scale:2,
+    useCORS:true,
+    backgroundColor:'#ffffff',
+    logging:false,
+    windowWidth:1122
+   },
+   jsPDF:{
+    unit:'mm',
+    format:'a4',
+    orientation:'landscape'
+   },
+   pagebreak:{
+    mode:['css','legacy']
+   }
+  }).from(pdfRoot).save();
+
+ } catch(error) {
+  console.error(error);
+  alert('Please try again.');
+ } finally {
+  pdfRoot.remove();
+  current=old;
+  loadPage();
+  render();
+ }
 }
+
+
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
  makePages();current=0;photos=[];
