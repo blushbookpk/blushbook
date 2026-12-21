@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>blushbook ♡</title>
+<style>
+
+/* BLUSHBOOK PHOTO FIX ♡ */
+.spread img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* Keep photos inside their scrapbook frames */
+.spread .mainphoto,
+.spread .mini,
+.spread .recordphoto,
+.spread .pic,
+.spread .ticketphoto,
+.spread .magphoto,
+.spread .photo {
+  overflow: hidden;
+}
+
+/* Give photo frames a pretty background */
+.spread .photo,
+.spread .mainphoto,
+.spread .mini,
+.spread .recordphoto,
+.spread .pic,
+.spread .ticketphoto,
+.spread .magphoto {
+  background: #ead8ce;
+}
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Pacifico&family=Caveat:wght@500;600&family=Space+Mono&display=swap');
+
+:root{
+ --red:#9e263b;--dark:#651b2b;--pink:#f1b8c5;
+ --lightpink:#f9dce1;--cream:#fff2df;--brown:#583b37;
+ --gold:#d7a66f;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;color:var(--brown);font-family:'DM Sans',sans-serif;
+ background-color:#a72b40;
+ background-image:radial-gradient(#f5b8c5 2px,transparent 2.5px);
+ background-size:24px 24px;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.topbar{
+ padding:17px 5%;display:flex;justify-content:space-between;
+ align-items:center;background:#f8dce1;border-bottom:3px solid #7c1c30;
+ position:sticky;top:0;z-index:10;
+}
+.logo{font-family:'Pacifico';font-size:27px;color:#87263a}
+.logo span{color:#c45b75}
+.topnote{font-family:'Space Mono';font-size:9px;letter-spacing:2px;color:#854253}
+.layout{
+ max-width:1500px;margin:auto;padding:25px 3%;
+ display:grid;grid-template-columns:330px minmax(0,1fr);gap:25px;
+}
+.panel{
+ background:#fce9e6;border:3px solid #f6c3cb;
+ border-radius:20px;padding:20px;height:max-content;
+ box-shadow:7px 8px 0 #661b2b;
+}
+.panel h2{font-family:'DM Serif Display';font-size:26px;margin:0;color:#782438}
+.sub{font-size:11px;color:#a36b72;margin:5px 0 20px}
+.section{margin-top:22px}
+.section-title{
+ font-family:'Space Mono';font-size:10px;letter-spacing:1px;
+ font-weight:bold;color:#a3485b;margin-bottom:10px;
+}
+.field{margin:11px 0}
+.field label{display:block;font-size:11px;color:#8d5960;margin-bottom:6px}
+.field input,.field textarea,.field select{
+ width:100%;border:1px solid #e6b9bc;background:#fff8ee;
+ border-radius:9px;padding:10px;font-size:12px;color:#583b37;outline:none;
+}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:#b74b62}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.action{
+ width:100%;padding:12px;border:0;border-radius:10px;
+ background:#81243a;color:#fff2e6;font-weight:700;
+ font-size:12px;margin-top:8px;box-shadow:0 3px 0 #581525;
+}
+.action.light{background:#f4c4cd;color:#76263a;box-shadow:0 3px 0 #d99aaa}
+.action.gold{background:#d7a66f;color:#512c31;box-shadow:0 3px 0 #aa7849}
+.small{
+ background:#fff5e9;border:1px solid #e7b8bb;border-radius:8px;
+ padding:9px;font-size:11px;color:#793247;
+}
+.preview-area{min-width:0}
+.preview-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;margin-bottom:14px;
+}
+.preview-head h2{
+ font-family:'DM Serif Display';font-size:27px;
+ color:#fff1e7;text-shadow:2px 2px #681b2c;margin:0;
+}
+.page-controls{display:flex;gap:8px;align-items:center}
+.page-controls button{
+ border:2px solid #f7c8d0;background:#fce7e9;color:#7b2439;
+ border-radius:9px;padding:7px 13px;
+}
+.page-controls span{font-size:11px;color:#fff0e8;font-weight:bold}
+.stage{
+ background:#762137;border:3px solid #e9aeb9;
+ padding:25px;border-radius:20px;min-height:620px;
+ display:flex;justify-content:center;align-items:center;
+ box-shadow:7px 8px 0 #591426;
+}
+.spread{
+ width:min(100%,900px);aspect-ratio:1.35/1;
+ position:relative;overflow:hidden;
+ box-shadow:0 12px 35px #2f101b70;
+ background:var(--cream);color:var(--brown);
+}
+.spread *{box-sizing:border-box}
+.script{font-family:'Playfair Display',serif;font-style:italic}
+.hand{font-family:'Caveat',cursive}
+.serif{font-family:'DM Serif Display',serif}
+.mono{font-family:'Space Mono',monospace}
+.photo{overflow:hidden;background:#e8d1c8;position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.empty{
+ display:flex;align-items:center;justify-content:center;
+ color:#a37e79;font-family:'Caveat';font-size:16px;
+ background:linear-gradient(135deg,#ead4cb,#fff0e4);
+}
+.tiny{font-family:'Space Mono';font-size:9px;letter-spacing:2px}
+.goldtext{color:#d5a16f}
+.deco{position:absolute;z-index:5;pointer-events:none}
+.sticker{font-size:clamp(18px,3vw,38px)}
+.paper{background:#fff6e8}
+.wine{background:#741d30;color:#ffeadb}
+.pinkpaper{background:#f7dce0}
+.polkas{
+ background-color:#f9e8e2;
+ background-image:radial-gradient(#c77b88 2px,transparent 2.5px);
+ background-size:18px 18px;
+}
+.striped{
+ background:repeating-linear-gradient(90deg,#791e30 0 9px,#912c3d 9px 14px);
+}
+.borderframe{border:9px solid #fff7e8;outline:2px dashed #d6a7a1;outline-offset:-16px}
+.photo-frame{border:7px solid #fff8e9;box-shadow:0 4px 12px #391c1c40}
+.ribbon{
+ background:#a72e45;color:#fff0e3;padding:6px 15px;
+ display:inline-block;transform:rotate(-3deg);
+ font-family:'Caveat';font-size:19px;
+}
+
+/* 1 COVER */
+.cover{height:100%;position:relative;text-align:center;padding:7%}
+.cover .mainphoto{
+ position:absolute;left:28%;top:13%;width:44%;height:69%;
+ border:10px solid #fff8ed;outline:2px dashed #e6c4bd;
+ transform:rotate(-3deg);box-shadow:0 5px 15px #0005;
+}
+.cover .mainphoto img{filter:grayscale(100%)}
+.cover .mini{
+ position:absolute;right:8%;top:25%;width:19%;height:26%;
+ border:6px solid white;transform:rotate(7deg);box-shadow:0 4px 10px #0004;
+}
+.cover h1{
+ position:absolute;bottom:10%;left:6%;right:6%;
+ z-index:3;color:#fff1df;font-size:clamp(25px,4.5vw,53px);
+ text-shadow:2px 3px #5a1b2b;
+}
+.cover .badge{
+ position:absolute;right:3%;bottom:13%;z-index:4;
+ background:#f1b4c2;border:4px solid #7b2036;
+ width:18%;aspect-ratio:1;display:grid;place-items:center;
+ clip-path:polygon(50% 0%,62% 18%,85% 12%,82% 38%,100% 50%,82% 63%,87% 88%,61% 82%,50% 100%,37% 82%,12% 88%,18% 62%,0% 50%,18% 37%,13% 12%,38% 18%);
+ font-family:'DM Serif Display';font-size:clamp(13px,2vw,25px);
+}
+.cover .toplabel{position:absolute;top:8%;left:8%;color:#fff1df}
+
+/* 2 LETTER */
+.letter{display:grid;grid-template-columns:34% 66%;height:100%}
+.letter .note{padding:9%;background:#fff8e9;position:relative}
+.letter h2{font-size:clamp(19px,3vw,30px);color:#83273b}
+.letter p{font-size:clamp(9px,1.2vw,13px);line-height:1.7;white-space:pre-wrap}
+.letter .sign{position:absolute;bottom:8%;font-size:19px;color:#8c3445}
+.vinyl{background:#f6e8d6;position:relative;overflow:hidden}
+.vinyl:before{
+ content:"";position:absolute;width:76%;aspect-ratio:1;border-radius:50%;
+ top:17%;left:12%;background:repeating-radial-gradient(circle,#141414 0 2px,#303030 3px 5px);
+ box-shadow:0 4px 15px #0005;
+}
+.vinyl:after{
+ content:"";position:absolute;width:24%;aspect-ratio:1;border-radius:50%;
+ top:43%;left:38%;background:radial-gradient(circle,#e3b57e 0 12%,#a3263c 13% 70%,#5c1728 72%);
+}
+.vinyl .recordphoto{position:absolute;z-index:3;left:35%;top:8%;width:30%;height:30%;border:7px solid white;transform:rotate(4deg)}
+.vinyl .recordtitle{position:absolute;right:6%;top:5%;z-index:4;color:#84283d;font-size:clamp(12px,2vw,21px)}
+
+/* 3 REASONS */
+.reasons{height:100%;display:grid;grid-template-columns:1fr 1fr}
+.reasons .left{padding:7%;background:#f8eddd}
+.reasons .right{padding:8%;background:repeating-linear-gradient(90deg,#741c30 0 10px,#86273a 10px 15px);color:#fff0e2;text-align:center}
+.reasons h2{font-size:clamp(20px,3vw,33px)}
+.reasons .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;height:60%}
+.reasons .grid .photo{border:4px solid white}
+.reasons ul{padding-left:16px;text-align:left;font-size:clamp(8px,1.15vw,12px);line-height:2}
+.reasons .right h2{color:#f4c2c2}
+
+/* 4 THANK YOU */
+.thanks{height:100%;display:grid;grid-template-columns:48% 52%;background:#fff4e6}
+.thanks .collage{position:relative;background:repeating-linear-gradient(90deg,#d2aa96 0 6px,#f0ddd0 6px 13px)}
+.thanks .pic{position:absolute;width:43%;height:43%;border:7px solid white;box-shadow:0 4px 10px #0004}
+.thanks .pic:nth-child(1){left:6%;top:9%;transform:rotate(-7deg)}
+.thanks .pic:nth-child(2){right:5%;top:26%;transform:rotate(7deg)}
+.thanks .pic:nth-child(3){left:19%;bottom:5%;transform:rotate(-3deg)}
+.thanks .words{padding:10%}
+.thanks h2{font-size:clamp(22px,3vw,38px);color:#84283b}
+.thanks p{font-size:clamp(9px,1.2vw,13px);line-height:1.9;white-space:pre-wrap}
+
+/* 5 MEMORY WALL */
+.memories{height:100%;background:#761d30;color:#f9e9d9;padding:5%;position:relative}
+.memories:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 9px)}
+.memories h2{text-align:center;font-size:clamp(23px,3.5vw,38px);position:relative}
+.memories .memorygrid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;height:72%}
+.memories .memorygrid .photo{border:7px solid #fff6e7;box-shadow:0 4px 10px #0005}
+.memories .memorygrid .photo:nth-child(2n){transform:rotate(3deg)}
+.memories .memorygrid .photo:nth-child(2n+1){transform:rotate(-3deg)}
+.memories .memorygrid .photo:nth-child(3){grid-row:span 2}
+.memories .caption{position:absolute;bottom:4%;left:39%;background:#fff1df;color:#7a2538;padding:5px 12px;transform:rotate(-4deg);font-family:'Caveat';font-size:20px}
+
+/* 6 FINAL */
+.final{height:100%;display:grid;place-items:center;background:#fff1e9;padding:7%}
+.final .frame{width:85%;height:84%;border:12px solid white;outline:3px double #d3a1a0;outline-offset:-20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6%;text-align:center;position:relative}
+.final .pic{width:58%;height:44%;border:8px solid white;box-shadow:0 4px 12px #0003;transform:rotate(-2deg);margin:8px}
+.final h2{font-size:clamp(24px,4vw,42px);color:#8d3043;margin:5px}
+.final p{font-size:clamp(9px,1.3vw,13px);line-height:1.6;white-space:pre-wrap}
+
+/* 7 FILM STRIP */
+.film{height:100%;background:#272326;color:#f9e9db;padding:6%;display:flex;flex-direction:column;justify-content:center}
+.film h2{text-align:center;font-size:clamp(23px,4vw,40px)}
+.film .strip{background:#141414;padding:12px 9px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;border-top:10px dashed #f7e7d7;border-bottom:10px dashed #f7e7d7}
+.film .strip .photo{height:170px;border:2px solid #eee}
+.film .filmcaption{text-align:center;font-family:'Caveat';font-size:22px;margin-top:15px;color:#f0c3c1}
+
+/* 8 TICKET */
+.ticket{height:100%;background:#f7e6d1;padding:7%;display:grid;place-items:center}
+.ticket .ticketbody{
+ width:88%;height:78%;border:3px dashed #9b5260;background:#fff7e9;
+ display:grid;grid-template-columns:25% 1fr;position:relative;
+}
+.ticket .stub{background:#8c273c;color:#fff1e4;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:none;font-family:'Space Mono';letter-spacing:3px}
+.ticket .ticketmain{padding:7%;text-align:center}
+.ticket .ticketmain h2{font-size:clamp(25px,4vw,42px);color:#8b2b40}
+.ticket .ticketmain p{font-size:clamp(9px,1.2vw,13px);line-height:1.8;white-space:pre-wrap}
+.ticket .ticketphoto{width:38%;height:35%;margin:8px auto;border:6px solid white;box-shadow:0 3px 8px #0003}
+
+/* 9 MAGAZINE */
+.magazine{height:100%;background:#f4e6d5;border:12px solid #762034;padding:5%;position:relative}
+.magazine .masthead{font-family:'DM Sans';font-weight:700;text-transform:uppercase;letter-spacing:-3px;font-size:clamp(30px,6vw,65px);text-align:center;border-bottom:3px solid #762034}
+.magazine .magbody{display:grid;grid-template-columns:48% 52%;gap:5%;height:65%;padding-top:4%}
+.magazine .magphoto{border:8px solid white;box-shadow:0 4px 10px #0003;transform:rotate(-3deg)}
+.magazine .magtext h2{font-size:clamp(20px,3vw,32px);color:#8c2b40}
+.magazine .magtext p{font-size:clamp(9px,1.2vw,13px);line-height:1.8;white-space:pre-wrap}
+.magazine .issue{position:absolute;right:6%;bottom:3%;font-size:9px;letter-spacing:2px}
+
+/* 10 POLAROID */
+.polaroids{height:100%;background:#f5dfe1;padding:6%;position:relative}
+.polaroids h2{text-align:center;font-size:clamp(23px,4vw,39px);color:#7e263b}
+.polaroids .wall{height:68%;display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.polaroids .polaroid{background:#fffdf5;padding:7px 7px 24px;box-shadow:0 4px 10px #0003;transform:rotate(-3deg)}
+.polaroids .polaroid:nth-child(even){transform:rotate(4deg);margin-top:12px}
+.polaroids .polaroid .photo{height:85%}
+.polaroids .polaroid span{font-family:'Caveat';font-size:14px;display:block;text-align:center;padding-top:5px;color:#7a3d47}
+
+/* 11 ENVELOPE */
+.envelope{height:100%;background:#f4d6d7;display:grid;place-items:center;padding:7%;position:relative}
+.envelope .letterpaper{width:73%;height:82%;background:#fff8eb;padding:8%;box-shadow:0 5px 15px #0002;transform:rotate(-2deg);position:relative;text-align:center}
+.envelope h2{font-size:clamp(23px,4vw,42px);color:#8a2d42}
+.envelope p{font-size:clamp(9px,1.3vw,14px);line-height:1.8;white-space:pre-wrap}
+.envelope .seal{position:absolute;right:5%;bottom:6%;width:65px;height:65px;border-radius:50%;background:#9c3147;color:#fbe4d8;display:grid;place-items:center;font-size:28px;box-shadow:0 3px 7px #0003}
+.envelope .side{position:absolute;font-family:'Caveat';font-size:clamp(18px,3vw,30px);color:#8b2c41;transform:rotate(-10deg)}
+
+/* 12 PLAYLIST */
+.playlist{height:100%;background:#e9d8c4;display:grid;grid-template-columns:45% 55%;padding:6%;gap:5%}
+.playlist .sleeve{background:#81243a;padding:8%;position:relative;box-shadow:0 5px 12px #0003}
+.playlist .sleeve .record{width:100%;aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#161616 0 2px,#303030 3px 5px);display:grid;place-items:center}
+.playlist .sleeve .record:after{content:"♡";background:#d6a16e;border-radius:50%;width:28%;aspect-ratio:1;display:grid;place-items:center;color:#722238;font-size:23px}
+.playlist .list{padding:5% 0}
+.playlist h2{font-size:clamp(20px,3vw,32px);color:#86283c}
+.playlist p{font-size:clamp(9px,1.2vw,13px);line-height:1.8;white-space:pre-wrap}
+.playlist .song{border-bottom:1px solid #b88c79;padding:7px 0;font-family:'Caveat';font-size:17px}
+
+/* Extra decorative details */
+.footer{text-align:center;color:#ffe8df;padding:0 10px 28px;font-family:'Caveat';font-size:18px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr;padding:15px 3%;gap:18px}
+ .panel{order:2}.preview-area{order:1}
+ .stage{padding:12px;min-height:400px}
+}
+@media(max-width:480px){
+ .stage{min-height:300px}
+ .spread{aspect-ratio:1/1}
+ .panel{padding:15px}
+ .topnote{display:none}
+ .film .strip .photo{height:100px}
+}
+@media print{
+ @page{size:landscape;margin:0}
+ body{background:white}
+ .topbar,.panel,.preview-head,.footer{display:none!important}
+ .layout{display:block;padding:0;margin:0}
+ .stage{padding:0;background:white;display:block;border:0;box-shadow:none}
+ .spread{width:100vw;height:100vh;aspect-ratio:auto;box-shadow:none;break-after:page}
+}
+
+/* CARD COLOUR THEMES — scoped to scrapbook pages only */
+.spread{--theme-bg:#f5e8dc;--theme-paper:#fff2df;--theme-accent:#b94e62;--theme-deep:#762137;--theme-soft:#f1c5c8;--theme-ink:#583b37;--theme-dot:#c77b88;--theme-gold:#d7a66f;background:var(--theme-bg);color:var(--theme-ink)}
+.spread .paper,.spread .letter .note,.spread .reasons .left,.spread .thanks,.spread .final,.spread .ticket,.spread .ticketbody,.spread .ticketmain,.spread .magazine,.spread .playlist,.spread .envelope .letterpaper{background-color:var(--theme-paper)}
+.spread .wine,.spread .memories,.spread .reasons .right,.spread .ticket .stub,.spread .playlist .sleeve{background-color:var(--theme-deep)}
+.spread .pinkpaper,.spread .polaroids,.spread .envelope{background-color:var(--theme-soft)}
+.spread .polkas{background-color:var(--theme-paper);background-image:radial-gradient(var(--theme-dot) 2px,transparent 2.5px)}
+.spread .striped{background:repeating-linear-gradient(90deg,var(--theme-deep) 0 9px,var(--theme-accent) 9px 14px)}
+.spread .cover .badge,.spread .vinyl:after,.spread .envelope .seal{background-color:var(--theme-accent)}
+.spread .cover h1,.spread .memories,.spread .reasons .right,.spread .ticket .stub,.spread .playlist .sleeve{color:var(--theme-paper)}
+.spread h2,.spread .letter h2,.spread .thanks h2,.spread .final h2,.spread .ticketmain h2,.spread .magtext h2,.spread .playlist h2,.spread .polaroids h2,.spread .envelope h2,.spread .red,.spread .letter .sign,.spread .envelope .side{color:var(--theme-deep)}
+.spread .reasons .right h2,.spread .goldtext{color:var(--theme-gold)}
+.spread .ribbon{background:var(--theme-accent)}
+.spread .memories .caption{background:var(--theme-paper);color:var(--theme-deep)}
+.spread .film .filmcaption{color:var(--theme-soft)}
+.spread .magazine{border-color:var(--theme-deep)}
+.spread .magazine .masthead{border-color:var(--theme-deep)}
+.spread .playlist .song{border-color:var(--theme-soft)}
+.spread .photo,.spread .mainphoto,.spread .mini,.spread .recordphoto,.spread .pic,.spread .ticketphoto,.spread .magphoto{background:var(--theme-soft)}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="logo">blushbook <span>♡</span></div>
+ <div class="topnote">A LITTLE BOOK FULL OF LOVE & MEMORIES</div>
+</header>
+<!-- <header class="topbar">
+ <div class="logo">blushbook <span>♡</span></div>
+ <div class="top-actions">
+  <div class="topnote">A LITTLE BOOK FULL OF LOVE & MEMORIES</div>
+  <button class="guide-btn" onclick="openGuide()">📖 How to use</button>
+ </div>
+</header> -->
+
+<main class="layout">
+<aside class="panel">
+ <h2>Let's make a memory 🎀</h2>
+ <p class="sub">A scrapbook made with all your favourite little things.</p>
+
+ <div class="section">
+  <div class="section-title">01 / YOUR SCRAPBOOK</div>
+  <div class="field">
+   <label>Choose a page design</label>
+   <select id="layoutChoice" onchange="changeLayout()">
+    <option value="cover">01 — Anniversary cover</option>
+    <option value="letter">02 — Letter & vinyl record</option>
+    <option value="reasons">03 — Reasons why</option>
+    <option value="thanks">04 — Thank you collage</option>
+    <option value="memories">05 — Our memories wall</option>
+    <option value="final">06 — Final love letter</option>
+    <option value="film">07 — Film strip memories</option>
+    <option value="ticket">08 — A ticket to us</option>
+    <option value="magazine">09 — Magazine cover</option>
+    <option value="polaroids">10 — Polaroid wall</option>
+    <option value="envelope">11 — Open when...</option>
+    <option value="playlist">12 — Our soundtrack</option>
+   </select>
+  </div>
+  <button class="action light" onclick="randomLayout()">✧ Surprise me with a layout</button>
+ </div>
+
+ <div class="section">
+  <div class="section-title">02 / CARD COLOUR THEME</div>
+  <div class="field">
+   <label>Choose a colour palette</label>
+   <select id="themeChoice" onchange="changeTheme()">
+    <optgroup label="Warm tones">
+     <option value="cherry">Cherry & butter</option><option value="peach">Peachy sunset</option><option value="terracotta">Terracotta & cream</option><option value="rosewood">Rosewood</option><option value="honey">Honey & caramel</option>
+    </optgroup>
+    <optgroup label="Pastels">
+     <option value="blush">Blush pink</option><option value="lavender">Lavender haze</option><option value="cotton">Powder blue & pink</option><option value="mint">Mint & vanilla</option><option value="butter">Buttercream dream</option>
+    </optgroup>
+    <optgroup label="Cool tones">
+     <option value="sage">Soft sage</option><option value="denim">Dusty denim</option><option value="lilac">Misty lilac</option><option value="teal">Muted teal</option><option value="ice">Icy rose</option>
+    </optgroup>
+   </select>
+  </div>
+  <p class="sub" style="margin:4px 0 0">Change the scrapbook palette without changing the website ♡</p>
+ </div>
+
+ <div class="section">
+  <div class="section-title">03 / YOUR WORDS</div>
+  <div class="field"><label>Heading</label><input id="heading" value="Happy Anniversary ♡" oninput="updatePage()"></div>
+  <div class="field"><label>Your message</label><textarea id="message" oninput="updatePage()">To my favourite person,
+
+Happy Anniversary. Thank you for staying, loving me and making every ordinary day feel special. I hope we keep choosing each other, no matter how many years pass.
+
+Love, always. ♡</textarea></div>
+  <div class="two">
+   <div class="field"><label>To</label><input id="to" value="my favourite person" oninput="updatePage()"></div>
+   <div class="field"><label>From</label><input id="from" value="your person ♡" oninput="updatePage()"></div>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="section-title">04 / YOUR PHOTOS</div>
+  <div class="field">
+   <label>Upload as many photos as you like</label>
+   <input id="photos" type="file" accept="image/*" multiple onchange="uploadPhotos(event)">
+  </div>
+  <p id="photoCount" style="font-size:11px;color:#a36b72">No photos uploaded yet ♡</p>
+  <button class="small" onclick="clearPhotos()">Remove all photos ×</button>
+ </div>
+
+ <div class="section">
+  <div class="section-title">05 / YOUR PAGES</div>
+  <button class="action" onclick="addPage()">＋ Add a new scrapbook page</button>
+  <button class="action light" onclick="removePage()">− Remove current page</button>
+  <p style="font-size:10px;color:#a36b72;line-height:1.6">Mix all 12 layouts in one scrapbook. Every page can have its own design and message.</p>
+ </div>
+
+ <div class="section">
+  <button class="action gold" onclick="downloadPDF()">↓ Save scrapbook as PDF</button>
+  <button class="action light" onclick="resetAll()">Start a new scrapbook ↺</button>
+ </div>
+</aside>
+
+<section class="preview-area">
+ <div class="preview-head">
+  <h2>Your little masterpiece ♡</h2>
+  <div class="page-controls">
+   <button onclick="movePage(-1)">←</button>
+   <span id="pageCount">1 / 6</span>
+   <button onclick="movePage(1)">→</button>
+  </div>
+ </div>
+ <div class="stage"><div class="spread" id="spread"></div></div>
+</section>
+</main>
+
+<div class="footer">made with love, <br>  hanni ♡</div>
+
+<script>
+const defaults=[
+ ['cover','Happy Anniversary ♡','To my favourite person, happy anniversary. Here is to all our little moments.'],
+ ['letter','A letter to you','Thank you for being my favourite person. I hope you know how much you mean to me.'],
+ ['reasons','10 Reasons Why I Love You','Your kindness. Your laugh. The little things you do. The way you make ordinary days special.'],
+ ['thanks','Thank You for Everything','Thank you for choosing me every day. Thank you for being you.'],
+ ['memories','Our Memories','Every little moment with you is a memory I want to keep forever.'],
+ ['final','I Love You','And if I had to choose all over again, I would still choose you.']
+];
+let pages=[],current=0,photos=[];
+
+function makePages(){
+ pages=defaults.map(d=>({layout:d[0],heading:d[1],message:d[2]}));
+}
+function safe(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function pic(i,extra=''){
+ const src=photos.length?photos[i%photos.length]:null;
+ return `<div class="photo ${extra}">${src?`<img src="${src}">`:'♡ add a photo'}</div>`;
+}
+function savePage(){
+ pages[current].heading=document.getElementById('heading').value;
+ pages[current].message=document.getElementById('message').value;
+}
+function loadPage(){
+ const p=pages[current];
+ document.getElementById('heading').value=p.heading;
+ document.getElementById('message').value=p.message;
+ document.getElementById('layoutChoice').value=p.layout;
+}
+function updatePage(){savePage();render()}
+function changeLayout(){
+ pages[current].layout=document.getElementById('layoutChoice').value;
+ render();
+}
+function randomLayout(){
+ const choices=['cover','letter','reasons','thanks','memories','final','film','ticket','magazine','polaroids','envelope','playlist'];
+ pages[current].layout=choices[Math.floor(Math.random()*choices.length)];
+ document.getElementById('layoutChoice').value=pages[current].layout;
+ render();
+}
+function addPage(){
+ savePage();
+ pages.push({layout:'polaroids',heading:'Another little memory ♡',message:'A little moment I never want to forget.'});
+ current=pages.length-1;loadPage();render();
+}
+function removePage(){
+ if(pages.length<=1)return alert('Your scrapbook needs at least one page ♡');
+ pages.splice(current,1);current=Math.max(0,current-1);
+ loadPage();render();
+}
+function movePage(n){
+ savePage();current=Math.max(0,Math.min(pages.length-1,current+n));
+ loadPage();render();
+}
+function uploadPhotos(e){
+ [...e.target.files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
+  const reader=new FileReader();
+  reader.onload=ev=>{
+   photos.push(ev.target.result);
+   document.getElementById('photoCount').textContent=photos.length+' photos uploaded ♡';
+   render();
+  };
+  reader.readAsDataURL(file);
+ });
+}
+function clearPhotos(){
+ photos=[];
+ document.getElementById('photos').value='';
+ document.getElementById('photoCount').textContent='No photos uploaded yet ♡';
+ render();
+}
+
+
+const themes={
+cherry:{bg:'#f5e8dc',paper:'#fff2df',accent:'#b94e62',deep:'#762137',soft:'#f1c5c8',ink:'#583b37',dot:'#c77b88',gold:'#d7a66f'},
+peach:{bg:'#f7e5d8',paper:'#fff5e9',accent:'#d77f68',deep:'#914b43',soft:'#f3c7b2',ink:'#62433d',dot:'#d99a83',gold:'#c99a61'},
+terracotta:{bg:'#eee0d0',paper:'#fbf0df',accent:'#b96c50',deep:'#754337',soft:'#dfb49d',ink:'#59423a',dot:'#c98b70',gold:'#c69a63'},
+rosewood:{bg:'#eadbd7',paper:'#f8eee7',accent:'#a65b67',deep:'#653846',soft:'#d9b6b8',ink:'#523d3c',dot:'#bd8790',gold:'#c5a078'},
+honey:{bg:'#f1e4c9',paper:'#fff5dc',accent:'#c18a45',deep:'#76502e',soft:'#e9d0a0',ink:'#594631',dot:'#c99d5e',gold:'#d1a35c'},
+blush:{bg:'#f4e3e9',paper:'#fff7f5',accent:'#c77e99',deep:'#85516a',soft:'#edcbd8',ink:'#59434d',dot:'#d9a3b5',gold:'#c7a078'},
+lavender:{bg:'#e9e3f1',paper:'#f8f4fb',accent:'#9b86b8',deep:'#655477',soft:'#d8cce9',ink:'#4e4658',dot:'#aa98c5',gold:'#c0a9a0'},
+cotton:{bg:'#e5edf2',paper:'#f8f7f4',accent:'#8ca9bd',deep:'#536f85',soft:'#d8e2eb',ink:'#40515c',dot:'#9db7c8',gold:'#c7ad91'},
+mint:{bg:'#e4eee7',paper:'#f7f5e9',accent:'#83a995',deep:'#4d7164',soft:'#cfe2d7',ink:'#40564c',dot:'#9bbca8',gold:'#c5ad7c'},
+butter:{bg:'#f3edda',paper:'#fff9e9',accent:'#c4a66b',deep:'#806b45',soft:'#eadfb9',ink:'#5b513e',dot:'#c9b47e',gold:'#c49a5f'},
+sage:{bg:'#e4e9df',paper:'#f6f4e9',accent:'#879a82',deep:'#536b5b',soft:'#cbd8c8',ink:'#435148',dot:'#9daf9b',gold:'#b9a77d'},
+denim:{bg:'#e3eaf0',paper:'#f5f5f1',accent:'#7895ad',deep:'#4d657a',soft:'#cbd9e4',ink:'#3f4e5b',dot:'#94aabd',gold:'#bba98b'},
+lilac:{bg:'#e9e5ef',paper:'#f8f5fa',accent:'#9a8bb4',deep:'#655b7d',soft:'#d8d1e7',ink:'#4d485a',dot:'#aaa0c2',gold:'#b9a7a0'},
+teal:{bg:'#e0ece9',paper:'#f5f5ed',accent:'#729d98',deep:'#456d69',soft:'#c7ded9',ink:'#3e5552',dot:'#8fb5ad',gold:'#bca77f'},
+ice:{bg:'#e9e9ee',paper:'#faf6f5',accent:'#ad8798',deep:'#6d5969',soft:'#d9d4df',ink:'#504852',dot:'#b7a4b2',gold:'#bda58e'}
+};
+let selectedTheme='cherry';
+function applyTheme(){
+ const palette=themes[selectedTheme]||themes.cherry;
+ const spread=document.getElementById('spread');
+ Object.entries(palette).forEach(([key,value])=>spread.style.setProperty('--theme-'+key,value));
+ document.getElementById('themeChoice').value=selectedTheme;
+}
+function changeTheme(){selectedTheme=document.getElementById('themeChoice').value;render();}
+
+function render(){
+ const p=pages[current],h=safe(p.heading),m=safe(p.message).replace(/\n/g,'<br>');
+ const to=safe(document.getElementById('to').value);
+ const from=safe(document.getElementById('from').value);
+ const P=i=>pic(i);
+ let html='';
+
+ switch(p.layout){
+ case 'cover':
+ html=`<div class="cover striped">
+  <div class="toplabel tiny">A LITTLE BOOK FOR ${to.toUpperCase()}</div>
+  <div class="mainphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+  <div class="mini">${photos[1]?`<img src="${photos[1]}">`:'♡'}</div>
+  <h1 class="script">${h}</h1>
+  <div class="badge">♡</div>
+  <div class="deco" style="left:8%;bottom:8%;color:#ffe9dc;font-family:Caveat;font-size:22px">${from}</div>
+  <div class="deco" style="right:8%;top:9%;font-size:27px;color:#f3c2c6">✦</div>
+ </div>`;break;
+
+ case 'letter':
+ html=`<div class="letter">
+  <div class="note">
+   <div class="tiny red">A LITTLE LETTER</div>
+   <h2 class="hand">${h}</h2>
+   <p class="script">${m}</p>
+   <div class="sign hand">${from}</div>
+   <div class="deco" style="right:8%;bottom:7%;font-size:23px">♡</div>
+  </div>
+  <div class="vinyl">
+   <div class="recordtitle script">${to}</div>
+   <div class="recordphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+   <div class="deco" style="bottom:7%;right:8%;color:#8b2c40;font-family:Caveat;font-size:22px">our favourite song ♡</div>
+  </div>
+ </div>`;break;
+
+ case 'reasons':
+ const list=p.message.split(/[.!?]/).filter(x=>x.trim()).slice(0,10);
+ html=`<div class="reasons">
+  <div class="left">
+   <div class="tiny red">THE LITTLE THINGS</div>
+   <h2 class="script">${h}</h2>
+   <div class="grid">${[0,1,2].map(i=>P(i)).join('')}</div>
+   <p class="hand red" style="font-size:21px">${to} ♡</p>
+  </div>
+  <div class="right">
+   <div class="tiny goldtext">A LIST FROM MY HEART</div>
+   <h2 class="script">10 Reasons<br>Why</h2>
+   <ul>${(list.length?list:['Your kindness','Your beautiful laugh','All the little things']).map(x=>`<li>${safe(x.trim())}</li>`).join('')}</ul>
+   <div class="hand goldtext" style="font-size:21px">${from}</div>
+  </div>
+ </div>`;break;
+
+ case 'thanks':
+ html=`<div class="thanks">
+  <div class="collage">
+   <div class="pic">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+   <div class="pic">${photos[1]?`<img src="${photos[1]}">`:'♡'}</div>
+   <div class="pic">${photos[2]?`<img src="${photos[2]}">`:'♡'}</div>
+   <span class="deco" style="top:4%;left:4%;color:white;font-size:27px">✦</span>
+   <span class="deco" style="bottom:5%;right:5%;color:white;font-size:25px">★</span>
+  </div>
+  <div class="words">
+   <div class="tiny red">A NOTE FOR YOU ♡</div>
+   <h2 class="script">${h}</h2>
+   <p class="script">${m}</p>
+   <div class="hand red" style="font-size:23px">${from}</div>
+  </div>
+ </div>`;break;
+
+ case 'memories':
+ html=`<div class="memories">
+  <div class="tiny goldtext" style="text-align:center">THE LITTLE THINGS COLLECTION</div>
+  <h2 class="script">${h}</h2>
+  <div class="memorygrid">${[0,1,2,3,4,5].map(i=>P(i)).join('')}</div>
+  <div class="caption">${to} + me ♡</div>
+  <div class="deco" style="top:8%;right:7%;color:#e9bd83">✦</div>
+ </div>`;break;
+
+ case 'final':
+ html=`<div class="final">
+  <div class="frame">
+   <div class="tiny red">A LITTLE FOREVER NOTE</div>
+   <h2 class="script">${h}</h2>
+   <div class="pic">${photos[0]?`<img src="${photos[0]}" style="filter:grayscale(100%)">`:'♡'}</div>
+   <p class="script">${m}</p>
+   <div class="hand red" style="font-size:22px">${from}</div>
+   <div class="deco" style="right:4%;bottom:4%;font-size:35px;color:#9c354b">♡</div>
+  </div>
+ </div>`;break;
+
+ case 'film':
+ html=`<div class="film">
+  <div class="tiny goldtext" style="text-align:center">ROLL NO. 001 • OUR STORY</div>
+  <h2 class="script">${h}</h2>
+  <div class="strip">${[0,1,2,3].map(i=>P(i)).join('')}</div>
+  <div class="filmcaption">${m}</div>
+  <div class="tiny" style="text-align:center;margin-top:10px">${from}</div>
+ </div>`;break;
+
+ case 'ticket':
+ html=`<div class="ticket">
+  <div class="ticketbody">
+   <div class="stub">ADMIT ONE • FOREVER</div>
+   <div class="ticketmain">
+    <div class="tiny red">A SPECIAL INVITATION</div>
+    <h2 class="script">${h}</h2>
+    <div class="ticketphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+    <p class="script">${m}</p>
+    <div class="hand red" style="font-size:21px">${to} • ${from}</div>
+   </div>
+  </div>
+ </div>`;break;
+
+ case 'magazine':
+ html=`<div class="magazine">
+  <div class="tiny red" style="text-align:center">THE SPECIAL EDITION • NO. 01</div>
+  <div class="masthead">${h}</div>
+  <div class="magbody">
+   <div class="magphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+   <div class="magtext">
+    <div class="tiny red">OUR COVER STORY</div>
+    <h2 class="script">${to}</h2>
+    <p>${m}</p>
+    <div class="hand red" style="font-size:21px">${from}</div>
+   </div>
+  </div>
+  <div class="issue">A STORY WORTH KEEPING • ♡</div>
+ </div>`;break;
+
+ case 'polaroids':
+ html=`<div class="polaroids">
+  <div class="tiny red" style="text-align:center">A COLLECTION OF LITTLE MOMENTS</div>
+  <h2 class="script">${h}</h2>
+  <div class="wall">
+   ${[0,1,2,3,4,5].map(i=>`<div class="polaroid">${P(i)}<span>${['this day ♡','my favourite','remember this?','the best','little things','always us'][i]}</span></div>`).join('')}
+  </div>
+  <div class="hand red" style="text-align:center;font-size:19px">${from}</div>
+ </div>`;break;
+
+ case 'envelope':
+ html=`<div class="envelope">
+  <div class="side" style="left:5%;top:15%">sealed with love</div>
+  <div class="letterpaper">
+   <div class="tiny red">OPEN WHEN YOU MISS ME</div>
+   <h2 class="script">${h}</h2>
+   <p class="script">${m}</p>
+   <div class="hand red" style="font-size:23px">${from}</div>
+   <div class="seal">♡</div>
+  </div>
+  <div class="side" style="right:4%;bottom:12%">for ${to}</div>
+ </div>`;break;
+
+ case 'playlist':
+ html=`<div class="playlist">
+  <div class="sleeve">
+   <div class="tiny goldtext">SIDE A • OUR STORY</div>
+   <div class="record"></div>
+   <div class="hand" style="text-align:center;color:#fff1e5;font-size:21px;margin-top:10px">${to}</div>
+  </div>
+  <div class="list">
+   <div class="tiny red">THE SOUNDTRACK OF US</div>
+   <h2 class="script">${h}</h2>
+   <div class="song">01. The first memory ♡</div>
+   <div class="song">02. That one special day</div>
+   <div class="song">03. Our little world</div>
+   <div class="song">04. Forever favourite</div>
+   <p class="script">${m}</p>
+   <div class="hand red" style="font-size:21px">${from}</div>
+  </div>
+ </div>`;break;
+ }
+ document.getElementById('spread').innerHTML=html;
+ applyTheme();
+ document.getElementById('pageCount').textContent=(current+1)+' / '+pages.length;
+}
+
+function downloadPDF(){
+ savePage();
+ const old=current;
+ let content='';
+ for(let i=0;i<pages.length;i++){
+  current=i;loadPage();render();
+  content+=`<div class="spread">${document.getElementById('spread').innerHTML}</div>`;
+ }
+ current=old;loadPage();render();
+ const styles=[...document.querySelectorAll('style')].map(s=>s.innerHTML).join('\n');
+ const w=window.open('','_blank');
+ if(!w){alert('Please allow pop-ups to save your scrapbook.');return}
+ w.document.write(`<!DOCTYPE html><html><head><title>Blushbook scrapbook</title><style>${styles}
+ @page{size:landscape;margin:0}
+ body{margin:0;background:white}
+ .spread{width:100vw;height:100vh;aspect-ratio:auto;box-shadow:none;break-after:page}
+ </style></head><body>${content}<script>window.onload=()=>window.print();<\/script></body></html>`);
+ w.document.close();
+}
+function resetAll(){
+ if(!confirm('Start a brand new Blushbook?'))return;
+ makePages();current=0;photos=[];
+ document.getElementById('to').value='my favourite person';
+ document.getElementById('from').value='your person ♡';
+ document.getElementById('photoCount').textContent='No photos uploaded yet ♡';
+ document.getElementById('photos').value='';
+ loadPage();render();
+}
+makePages();loadPage();render();
+</script>
+</body>
+</html>
+
+
