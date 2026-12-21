@@ -6,7 +6,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>blushbook ♡</title>
 <style>
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
 
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #pdf-print-area,
+  #pdf-print-area * {
+    visibility: visible;
+  }
+
+  #pdf-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 297mm;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-page {
+    width: 297mm;
+    height: 210mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
 /* BLUSHBOOK PHOTO FIX ♡ */
 .spread img {
   width: 100%;
@@ -733,93 +774,53 @@ function render(){
 }
 
 
- async function downloadPDF(){
- if(typeof html2pdf === 'undefined'){
-  alert('Please check your internet connection.');
-  return;
- }
+async function downloadPDF() {
+  savePage();
+  const old = current;
 
- savePage();
- const old = current;
- const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
- const scale = isMobile ? 1.25 : 2;
+  // Purana print area agar ho to hata dein
+  const existing = document.getElementById('pdf-print-area');
+  if (existing) existing.remove();
 
- const pdfRoot = document.createElement('div');
- pdfRoot.style.cssText = 'position:fixed;left:0;top:0;width:1122px;background:#fff;z-index:-1;pointer-events:none;';
- document.body.appendChild(pdfRoot);
+  const printArea = document.createElement('div');
+  printArea.id = 'pdf-print-area';
 
- try {
-  let pdf = null;
+  for (let i = 0; i < pages.length; i++) {
+    current = i;
+    loadPage();
+    render();
 
-  for(let i = 0; i < pages.length; i++){
-   current = i;
-   loadPage();
-   render();
+    const src = document.getElementById('spread');
+    const page = src.cloneNode(true);
+    page.style.width = '297mm';
+    page.style.height = '210mm';
+    page.style.aspectRatio = 'auto';
+    page.style.boxShadow = 'none';
+    page.style.margin = '0';
+    page.style.transform = 'none';
 
-   const src = document.getElementById('spread');
-   const page = src.cloneNode(true);
-   page.style.width = '1122px';
-   page.style.height = '794px';
-   page.style.aspectRatio = 'auto';
-   page.style.transform = 'none';
-   page.style.boxShadow = 'none';
-   page.style.margin = '0';
-
-   pdfRoot.innerHTML = '';
-   pdfRoot.appendChild(page);
-
-   if(document.fonts && document.fonts.ready){
-    await document.fonts.ready;
-   }
-
-   const canvas = await html2pdf()
-    .set({
-     margin: 0,
-     image: { type: 'jpeg', quality: 0.92 },
-     html2canvas: {
-      scale: scale,
-      useCORS: true,
-      backgroundColor: '#ffffff',
-      logging: false,
-      width: 1122,
-      height: 794,
-      windowWidth: 1122
-     },
-     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-    })
-    .from(page)
-    .toCanvas()
-    .get('canvas');
-
-   const imgData = canvas.toDataURL('image/jpeg', 0.92);
-
-   if(!pdf){
-    const worker = html2pdf().set({
-     margin: 0,
-     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-    });
-    pdf = await worker.from(page).toPdf().get('pdf');
-    const firstW = pdf.internal.pageSize.getWidth();
-    const firstH = pdf.internal.pageSize.getHeight();
-    pdf.deletePage(1);
-    pdf.addPage([297, 210], 'landscape');
-    pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
-   } else {
-    pdf.addPage([297, 210], 'landscape');
-    pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
-   }
+    const wrap = document.createElement('div');
+    wrap.className = 'print-page';
+    wrap.appendChild(page);
+    printArea.appendChild(wrap);
   }
 
-  pdf.save('my-blushbook.pdf');
- } catch(error) {
-  console.error('PDF error:', error);
-  alert('PDF error: ' + (error && error.message ? error.message : 'Please try again.'));
- } finally {
-  pdfRoot.remove();
+  document.body.appendChild(printArea);
+
+  // Original page wapas le aayein
   current = old;
   loadPage();
   render();
- }
+
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
+
+  // Print dialog open karein
+  window.print();
+
+  // Print ke baad cleanup
+  setTimeout(() => printArea.remove(), 1000);
 }
 
 
