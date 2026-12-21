@@ -743,15 +743,22 @@ async function downloadPDF(){
  savePage();
 
  const old=current;
- const pdfRoot=document.createElement('div');
+ const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+ const renderScale=isMobile?1.5:2;
 
+ const pdfRoot=document.createElement('div');
  pdfRoot.style.cssText=`
-  position:absolute;
-  left:-12000px;
+  position:fixed;
+  left:0;
   top:0;
   width:1122px;
-  background:#ffffff;
+  opacity:0.01;
+  pointer-events:none;
+  z-index:-9999;
+  overflow:hidden;
  `;
+
+ const wrappers=[];
 
  try {
   for(let i=0;i<pages.length;i++){
@@ -759,22 +766,25 @@ async function downloadPDF(){
    loadPage();
    render();
 
-   const page=document.getElementById('spread').cloneNode(true);
+   const src=document.getElementById('spread');
+   const page=src.cloneNode(true);
 
    page.style.width='1122px';
    page.style.height='794px';
+   page.style.minWidth='1122px';
+   page.style.maxWidth='1122px';
    page.style.aspectRatio='auto';
+   page.style.transform='none';
    page.style.boxShadow='none';
    page.style.margin='0';
-   page.style.breakAfter=i===pages.length-1?'auto':'page';
-   page.style.pageBreakAfter=i===pages.length-1?'auto':'always';
 
    const wrapper=document.createElement('div');
    wrapper.className='pdf-page';
-   wrapper.style.cssText='width:1122px;height:794px;overflow:hidden;';
+   wrapper.style.cssText='width:1122px;height:794px;overflow:hidden;position:relative;';
    wrapper.appendChild(page);
 
    pdfRoot.appendChild(wrapper);
+   wrappers.push(wrapper);
   }
 
   document.body.appendChild(pdfRoot);
@@ -783,29 +793,60 @@ async function downloadPDF(){
    await document.fonts.ready;
   }
 
-  await html2pdf().set({
+  // Clone ke andar images load hone ka wait
+  const imgs=Array.from(pdfRoot.querySelectorAll('img'));
+  await Promise.all(imgs.map(img=>{
+   if(img.complete) return Promise.resolve();
+   return new Promise(res=>{
+    img.onload=res;
+    img.onerror=res;
+   });
+  }));
+
+  const worker=html2pdf().set({
    margin:0,
    filename:'my-blushbook.pdf',
-   image:{
-    type:'jpeg',
-    quality:0.98
-   },
+   image:{type:'jpeg',quality:0.95},
    html2canvas:{
-    scale:2,
+    scale:renderScale,
     useCORS:true,
-    backgroundColor:'#ffffff',
+    allowTaint:true,
+    backgroundColor:null,
     logging:false,
-    windowWidth:1122
+    width:1122,
+    height:794,
+    windowWidth:1122,
+    scrollX:0,
+    scrollY:0
    },
    jsPDF:{
     unit:'mm',
     format:'a4',
     orientation:'landscape'
-   },
-   pagebreak:{
-    mode:['css','legacy']
    }
-  }).from(pdfRoot).save();
+  });
+
+  const pdf=await worker.from(wrappers[0]).toPdf().get('pdf');
+
+  for(let i=1;i<wrappers.length;i++){
+   pdf.addPage([297,210],'landscape');
+   const canvas=await html2canvas(wrappers[i],{
+    scale:renderScale,
+    useCORS:true,
+    allowTaint:true,
+    backgroundColor:null,
+    logging:false,
+    width:1122,
+    height:794,
+    windowWidth:1122,
+    scrollX:0,
+    scrollY:0
+   });
+   const imgData=canvas.toDataURL('image/jpeg',0.95);
+   pdf.addImage(imgData,'JPEG',0,0,297,210);
+  }
+
+  pdf.save('my-blushbook.pdf');
 
  } catch(error) {
   console.error(error);
