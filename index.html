@@ -382,6 +382,50 @@ button{cursor:pointer}
 .spread .playlist .song{border-color:var(--theme-soft)}
 .spread .photo,.spread .mainphoto,.spread .mini,.spread .recordphoto,.spread .pic,.spread .ticketphoto,.spread .magphoto{background:var(--theme-soft)}
 
+  @media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 297mm !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > :not(#pdf-print-area) {
+    display: none !important;
+  }
+
+  #pdf-print-area {
+    display: block !important;
+    position: static !important;
+    width: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-page {
+    display: block !important;
+    width: 297mm !important;
+    height: 210mm !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -778,7 +822,6 @@ async function downloadPDF() {
   savePage();
   const old = current;
 
-  // Purana print area agar ho to hata dein
   const existing = document.getElementById('pdf-print-area');
   if (existing) existing.remove();
 
@@ -807,7 +850,6 @@ async function downloadPDF() {
 
   document.body.appendChild(printArea);
 
-  // Original page wapas le aayein
   current = old;
   loadPage();
   render();
@@ -816,11 +858,22 @@ async function downloadPDF() {
     await document.fonts.ready;
   }
 
-  // Print dialog open karein
-  window.print();
+  const imgs = Array.from(printArea.querySelectorAll('img'));
+  await Promise.all(imgs.map((img) => {
+    if (img.complete) return Promise.resolve();
+    return new Promise((res) => {
+      img.onload = res;
+      img.onerror = res;
+    });
+  }));
 
-  // Print ke baad cleanup
-  setTimeout(() => printArea.remove(), 1000);
+  const cleanup = () => {
+    printArea.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+
+  window.print();
 }
 
 
