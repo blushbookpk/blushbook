@@ -641,31 +641,43 @@ function movePage(n){
  loadPage();render();
 }
 function uploadPhotos(e){
- const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));
- if(!files.length)return;
- const p=pages[current];
- ensurePageSlots(p);
- const selectors=[
-  '.cover .mainphoto','.cover .mini','.vinyl .recordphoto','.reasons .grid .photo',
-  '.thanks .pic','.memories .memorygrid .photo','.final .pic','.film .strip .photo',
-  '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo'
- ];
- const frames=[...document.querySelectorAll('#spread '+selectors.join(', #spread '))];
- let nextIdx=0;
- files.forEach(file=>{
-  const reader=new FileReader();
-  reader.onload=ev=>{
-   photos.push(ev.target.result);
-   while(nextIdx<frames.length && p.slots[nextIdx] && p.slots[nextIdx].src)nextIdx++;
-   const targetIdx=nextIdx<frames.length?nextIdx:0;
-   p.slots[targetIdx]={src:ev.target.result,scale:1,x:0,y:0};
-   nextIdx++;
-   document.getElementById('photoCount').textContent=photos.length+' photos uploaded ♡';
-   bindPhotoSlots();
-  };
-  reader.readAsDataURL(file);
- });
+  const files = [...e.target.files].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const src = ev.target.result;
+      photos.push(src);
+
+      // Pehle current page, phir baqi pages ke khali slots mein save kare
+      const p = pages[current];
+      ensurePageSlots(p);
+      const selectors = [
+        '.cover .mainphoto','.cover .mini','.vinyl .recordphoto','.reasons .grid .photo',
+        '.thanks .pic','.memories .memorygrid .photo','.final .pic','.film .strip .photo',
+        '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo'
+      ];
+      const frames = [...document.querySelectorAll('#spread ' + selectors.join(', #spread '))];
+      let placed = false;
+      for (let i = 0; i < frames.length; i++) {
+        if (!p.slots[i] || !p.slots[i].src) {
+          p.slots[i] = { src, scale: 1, x: 0, y: 0 };
+          placed = true;
+          break;
+        }
+      }
+      if (!placed && frames.length) {
+        p.slots[0] = { src, scale: 1, x: 0, y: 0 };
+      }
+
+      document.getElementById('photoCount').textContent = photos.length + ' photos uploaded ♡';
+      bindPhotoSlots();
+    };
+    reader.readAsDataURL(file);
+  });
 }
+
 function clearPhotos(){
  photos=[];
  pages.forEach(p=>p.slots={});
