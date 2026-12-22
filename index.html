@@ -426,6 +426,52 @@ button{cursor:pointer}
     break-after: auto !important;
   }
 }
+  .photo-slot {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+.photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center center;
+  user-select: none;
+  touch-action: none;
+}
+.crop-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: none;
+  gap: 6px;
+  align-items: center;
+  background: rgba(50, 15, 25, 0.82);
+  padding: 4px 6px;
+  border-radius: 8px;
+  z-index: 10;
+}
+.crop-bar input[type="range"] {
+  width: 100%;
+  margin: 0;
+}
+.crop-bar button {
+  border: 0;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 11px;
+  background: #fff2df;
+  color: #651b2b;
+}
+.photo-slot:hover .crop-bar,
+.photo-slot.active-slot .crop-bar {
+  display: flex;
+}
+@media print {
+  .crop-bar { display: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -609,6 +655,8 @@ function uploadPhotos(e){
 }
 function clearPhotos(){
  photos=[];
+  pages.forEach(p => p.slots = {});
+
  document.getElementById('photos').value='';
  document.getElementById('photoCount').textContent='No photos uploaded yet ♡';
  render();
@@ -640,6 +688,132 @@ function applyTheme(){
  document.getElementById('themeChoice').value=selectedTheme;
 }
 function changeTheme(){selectedTheme=document.getElementById('themeChoice').value;render();}
+let activeSlot = null;
+const slotPicker = document.createElement('input');
+slotPicker.type = 'file';
+slotPicker.accept = 'image/*';
+slotPicker.style.display = 'none';
+document.body.appendChild(slotPicker);
+
+function ensurePageSlots(p) {
+  if (!p.slots) p.slots = {};
+}
+
+function applyCropStyle(img, slot) {
+  if (!img || !slot) return;
+  const s = slot.scale || 1;
+  const x = slot.x || 0;
+  const y = slot.y || 0;
+  img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+}
+
+function bindPhotoSlots() {
+  const p = pages[current];
+  ensurePageSlots(p);
+
+  const selectors = [
+    '.cover .mainphoto', '.cover .mini',
+    '.vinyl .recordphoto',
+    '.reasons .grid .photo',
+    '.thanks .pic',
+    '.memories .memorygrid .photo',
+    '.final .pic',
+    '.film .strip .photo',
+    '.ticket .ticketphoto',
+    '.magazine .magphoto',
+    '.polaroids .polaroid .photo'
+  ];
+
+  const frames = [...document.querySelectorAll('#spread ' + selectors.join(', #spread '))];
+  frames.forEach((el, idx) => {
+    el.classList.add('photo-slot');
+    el.dataset.slot = idx;
+
+    const slot = p.slots[idx] || {
+      src: photos[idx] || photos[0] || '',
+      scale: 1,
+      x: 0,
+      y: 0
+    };
+    p.slots[idx] = slot;
+
+    let img = el.querySelector('img');
+    if (slot.src) {
+      if (!img) {
+        el.innerHTML = '';
+        img = document.createElement('img');
+        el.appendChild(img);
+      }
+      img.src = slot.src;
+      applyCropStyle(img, slot);
+    } else if (!el.textContent.trim()) {
+      el.textContent = '♡ add a photo';
+    }
+
+    // Click -> sirf isi frame mein photo change
+    el.onclick = (e) => {
+      if (e.target.closest('.crop-bar')) return;
+      document.querySelectorAll('.photo-slot.active-slot').forEach(x => x.classList.remove('active-slot'));
+      el.classList.add('active-slot');
+      activeSlot = { pageIndex: current, slotIndex: idx, el };
+      slotPicker.value = '';
+      slotPicker.click();
+    };
+
+    // Drag -> photo crop/position
+    if (img) {
+      let dragging = false, startX = 0, startY = 0;
+      img.onpointerdown = (e) => {
+        e.stopPropagation();
+        dragging = true;
+        startX = e.clientX - (slot.x || 0);
+        startY = e.clientY - (slot.y || 0);
+        img.setPointerCapture(e.pointerId);
+      };
+      img.onpointermove = (e) => {
+        if (!dragging) return;
+        slot.x = e.clientX - startX;
+        slot.y = e.clientY - startY;
+        applyCropStyle(img, slot);
+      };
+      img.onpointerup = () => { dragging = false; };
+    }
+
+    // Zoom slider + reset
+    if (!el.querySelector('.crop-bar')) {
+      const bar = document.createElement('div');
+      bar.className = 'crop-bar';
+      bar.innerHTML = `<input type="range" min="1" max="3" step="0.05" value="${slot.scale || 1}"><button type="button">Reset</button>`;
+      const range = bar.querySelector('input');
+      const resetBtn = bar.querySelector('button');
+      range.oninput = (e) => {
+        e.stopPropagation();
+        slot.scale = parseFloat(e.target.value);
+        applyCropStyle(el.querySelector('img'), slot);
+      };
+      resetBtn.onclick = (e) => {
+        e.stopPropagation();
+        slot.scale = 1; slot.x = 0; slot.y = 0;
+        range.value = 1;
+        applyCropStyle(el.querySelector('img'), slot);
+      };
+      el.appendChild(bar);
+    }
+  });
+}
+
+slotPicker.onchange = () => {
+  const file = slotPicker.files && slotPicker.files[0];
+  if (!file || !activeSlot) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const p = pages[activeSlot.pageIndex];
+    ensurePageSlots(p);
+    p.slots[activeSlot.slotIndex] = { src: ev.target.result, scale: 1, x: 0, y: 0 };
+    if (current === activeSlot.pageIndex) render();
+  };
+  reader.readAsDataURL(file);
+};
 
 function render(){
  const p=pages[current],h=safe(p.heading),m=safe(p.message).replace(/\n/g,'<br>');
@@ -830,6 +1004,8 @@ async function downloadPDF() {
 
   for (let i = 0; i < pages.length; i++) {
     current = i;
+    bindPhotoSlots();
+
     loadPage();
     render();
 
@@ -881,6 +1057,7 @@ function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
  makePages();current=0;photos=[];
  document.getElementById('to').value='my favourite person';
+
  document.getElementById('from').value='your person ♡';
  document.getElementById('photoCount').textContent='No photos uploaded yet ♡';
  document.getElementById('photos').value='';
