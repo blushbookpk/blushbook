@@ -596,16 +596,14 @@ const defaults=[
  ['final','I Love You','And if I had to choose all over again, I would still choose you.']
 ];
 let pages=[],current=0,photos=[];
-
 function makePages(){
- pages=defaults.map(d=>({layout:d[0],heading:d[1],message:d[2]}));
+ pages=defaults.map(d=>({layout:d[0],heading:d[1],message:d[2],slots:{}}));
 }
 function safe(s){
  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function pic(i,extra=''){
- const src=photos.length?photos[i%photos.length]:null;
- return `<div class="photo ${extra}">${src?`<img src="${src}">`:'♡ add a photo'}</div>`;
+ return `<div class="photo ${extra}">♡ add a photo</div>`;
 }
 function savePage(){
  pages[current].heading=document.getElementById('heading').value;
@@ -630,7 +628,7 @@ function randomLayout(){
 }
 function addPage(){
  savePage();
- pages.push({layout:'polaroids',heading:'Another little memory ♡',message:'A little moment I never want to forget.'});
+ pages.push({layout:'polaroids',heading:'Another little memory ♡',message:'A little moment I never want to forget.',slots:{}});
  current=pages.length-1;loadPage();render();
 }
 function removePage(){
@@ -643,26 +641,38 @@ function movePage(n){
  loadPage();render();
 }
 function uploadPhotos(e){
- [...e.target.files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
+ const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));
+ if(!files.length)return;
+ const p=pages[current];
+ ensurePageSlots(p);
+ const selectors=[
+  '.cover .mainphoto','.cover .mini','.vinyl .recordphoto','.reasons .grid .photo',
+  '.thanks .pic','.memories .memorygrid .photo','.final .pic','.film .strip .photo',
+  '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo'
+ ];
+ const frames=[...document.querySelectorAll('#spread '+selectors.join(', #spread '))];
+ let nextIdx=0;
+ files.forEach(file=>{
   const reader=new FileReader();
   reader.onload=ev=>{
    photos.push(ev.target.result);
+   while(nextIdx<frames.length && p.slots[nextIdx] && p.slots[nextIdx].src)nextIdx++;
+   const targetIdx=nextIdx<frames.length?nextIdx:0;
+   p.slots[targetIdx]={src:ev.target.result,scale:1,x:0,y:0};
+   nextIdx++;
    document.getElementById('photoCount').textContent=photos.length+' photos uploaded ♡';
-   render();
+   bindPhotoSlots();
   };
   reader.readAsDataURL(file);
  });
 }
 function clearPhotos(){
  photos=[];
-  pages.forEach(p => p.slots = {});
-
+ pages.forEach(p=>p.slots={});
  document.getElementById('photos').value='';
  document.getElementById('photoCount').textContent='No photos uploaded yet ♡';
  render();
 }
-
-
 const themes={
 cherry:{bg:'#f5e8dc',paper:'#fff2df',accent:'#b94e62',deep:'#762137',soft:'#f1c5c8',ink:'#583b37',dot:'#c77b88',gold:'#d7a66f'},
 peach:{bg:'#f7e5d8',paper:'#fff5e9',accent:'#d77f68',deep:'#914b43',soft:'#f3c7b2',ink:'#62433d',dot:'#d99a83',gold:'#c99a61'},
@@ -688,148 +698,122 @@ function applyTheme(){
  document.getElementById('themeChoice').value=selectedTheme;
 }
 function changeTheme(){selectedTheme=document.getElementById('themeChoice').value;render();}
-let activeSlot = null;
-const slotPicker = document.createElement('input');
-slotPicker.type = 'file';
-slotPicker.accept = 'image/*';
-slotPicker.style.display = 'none';
+let activeSlot=null;
+const slotPicker=document.createElement('input');
+slotPicker.type='file';
+slotPicker.accept='image/*';
+slotPicker.style.display='none';
 document.body.appendChild(slotPicker);
-
-function ensurePageSlots(p) {
-  if (!p.slots) p.slots = {};
+function ensurePageSlots(p){if(!p.slots)p.slots={};}
+function applyCropStyle(img,slot){
+ if(!img||!slot)return;
+ const isFinal=!!img.closest('.final .pic');
+ const filter=isFinal?'grayscale(100%)':'none';
+ img.style.transform=`translate(${slot.x||0}px, ${slot.y||0}px) scale(${slot.scale||1})`;
+ img.style.filter=filter;
 }
-
-function applyCropStyle(img, slot) {
-  if (!img || !slot) return;
-  const s = slot.scale || 1;
-  const x = slot.x || 0;
-  const y = slot.y || 0;
-  img.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
-}
-
-function bindPhotoSlots() {
-  const p = pages[current];
-  ensurePageSlots(p);
-
-  const selectors = [
-    '.cover .mainphoto', '.cover .mini',
-    '.vinyl .recordphoto',
-    '.reasons .grid .photo',
-    '.thanks .pic',
-    '.memories .memorygrid .photo',
-    '.final .pic',
-    '.film .strip .photo',
-    '.ticket .ticketphoto',
-    '.magazine .magphoto',
-    '.polaroids .polaroid .photo'
-  ];
-
-  const frames = [...document.querySelectorAll('#spread ' + selectors.join(', #spread '))];
-  frames.forEach((el, idx) => {
-    el.classList.add('photo-slot');
-    el.dataset.slot = idx;
-
-    const slot = p.slots[idx] || { src: '', scale: 1, x: 0, y: 0 };
-    p.slots[idx] = slot;
-
-    let img = el.querySelector('img');
-    if (slot.src) {
-      if (!img) {
-        el.innerHTML = '';
-        img = document.createElement('img');
-        el.appendChild(img);
-      }
-      img.src = slot.src;
-      applyCropStyle(img, slot);
-    } else {
-      el.innerHTML = '♡ add a photo';
-      img = null;
-    }
-
-    el.onclick = (e) => {
-      if (e.target.closest('.crop-bar')) return;
-      document.querySelectorAll('.photo-slot.active-slot').forEach(x => x.classList.remove('active-slot'));
-      el.classList.add('active-slot');
-      activeSlot = { pageIndex: current, slotIndex: idx, el };
-      slotPicker.value = '';
-      slotPicker.click();
-    };
-
-    if (img) {
-      let dragging = false, startX = 0, startY = 0;
-      img.onpointerdown = (e) => {
-        e.stopPropagation();
-        dragging = true;
-        startX = e.clientX - (slot.x || 0);
-        startY = e.clientY - (slot.y || 0);
-        img.setPointerCapture(e.pointerId);
-      };
-      img.onpointermove = (e) => {
-        if (!dragging) return;
-        slot.x = e.clientX - startX;
-        slot.y = e.clientY - startY;
-        applyCropStyle(img, slot);
-      };
-      img.onpointerup = () => { dragging = false; };
-    }
-
-    let bar = el.querySelector('.crop-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.className = 'crop-bar';
-      bar.innerHTML = `<input type="range" min="1" max="3" step="0.05" value="${slot.scale || 1}"><button type="button">Reset</button>`;
-      el.appendChild(bar);
-    }
-    const range = bar.querySelector('input');
-    const resetBtn = bar.querySelector('button');
-    range.value = slot.scale || 1;
-    range.onclick = (e) => e.stopPropagation();
-    range.onpointerdown = (e) => e.stopPropagation();
-    range.oninput = (e) => {
-      e.stopPropagation();
-      slot.scale = parseFloat(e.target.value);
-      applyCropStyle(el.querySelector('img'), slot);
-    };
-    resetBtn.onclick = (e) => {
-      e.stopPropagation();
-      slot.scale = 1; slot.x = 0; slot.y = 0;
-      range.value = 1;
-      applyCropStyle(el.querySelector('img'), slot);
-    };
-  });
-}
-slotPicker.onchange = () => {
-  const file = slotPicker.files && slotPicker.files[0];
-  if (!file || !activeSlot) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const p = pages[activeSlot.pageIndex];
-    ensurePageSlots(p);
-    p.slots[activeSlot.slotIndex] = { src: ev.target.result, scale: 1, x: 0, y: 0 };
-    if (current === activeSlot.pageIndex) bindPhotoSlots();
+function bindPhotoSlots(){
+ const p=pages[current];
+ ensurePageSlots(p);
+ const selectors=[
+  '.cover .mainphoto','.cover .mini','.vinyl .recordphoto','.reasons .grid .photo',
+  '.thanks .pic','.memories .memorygrid .photo','.final .pic','.film .strip .photo',
+  '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo'
+ ];
+ const frames=[...document.querySelectorAll('#spread '+selectors.join(', #spread '))];
+ frames.forEach((el,idx)=>{
+  el.classList.add('photo-slot');
+  el.dataset.slot=idx;
+  const slot=p.slots[idx]||{src:'',scale:1,x:0,y:0};
+  p.slots[idx]=slot;
+  let img=el.querySelector('img');
+  if(slot.src){
+   if(!img){el.innerHTML='';img=document.createElement('img');el.appendChild(img);}
+   img.src=slot.src;
+   applyCropStyle(img,slot);
+  }else{
+   el.innerHTML='♡ add a photo';
+   img=null;
+  }
+  el.onclick=(e)=>{
+   if(e.target.closest('.crop-bar'))return;
+   document.querySelectorAll('.photo-slot.active-slot').forEach(x=>x.classList.remove('active-slot'));
+   el.classList.add('active-slot');
+   activeSlot={pageIndex:current,slotIndex:idx,el};
+   slotPicker.value='';
+   slotPicker.click();
   };
-  reader.readAsDataURL(file);
+  if(img){
+   let dragging=false,startX=0,startY=0;
+   img.onpointerdown=(e)=>{
+    e.stopPropagation();
+    dragging=true;
+    startX=e.clientX-(slot.x||0);
+    startY=e.clientY-(slot.y||0);
+    img.setPointerCapture(e.pointerId);
+   };
+   img.onpointermove=(e)=>{
+    if(!dragging)return;
+    slot.x=e.clientX-startX;
+    slot.y=e.clientY-startY;
+    applyCropStyle(img,slot);
+   };
+   img.onpointerup=()=>{dragging=false;};
+  }
+  let bar=el.querySelector('.crop-bar');
+  if(!bar){
+   bar=document.createElement('div');
+   bar.className='crop-bar';
+   bar.innerHTML=`<input type="range" min="1" max="3" step="0.05" value="${slot.scale||1}"><button type="button">Reset</button>`;
+   el.appendChild(bar);
+  }
+  const range=bar.querySelector('input');
+  const resetBtn=bar.querySelector('button');
+  range.value=slot.scale||1;
+  range.onclick=(e)=>e.stopPropagation();
+  range.onpointerdown=(e)=>e.stopPropagation();
+  range.oninput=(e)=>{
+   e.stopPropagation();
+   slot.scale=parseFloat(e.target.value);
+   applyCropStyle(el.querySelector('img'),slot);
+  };
+  resetBtn.onclick=(e)=>{
+   e.stopPropagation();
+   slot.scale=1;slot.x=0;slot.y=0;
+   range.value=1;
+   applyCropStyle(el.querySelector('img'),slot);
+  };
+ });
+}
+slotPicker.onchange=()=>{
+ const file=slotPicker.files&&slotPicker.files[0];
+ if(!file||!activeSlot)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  const p=pages[activeSlot.pageIndex];
+  ensurePageSlots(p);
+  p.slots[activeSlot.slotIndex]={src:ev.target.result,scale:1,x:0,y:0};
+  if(current===activeSlot.pageIndex)bindPhotoSlots();
+ };
+ reader.readAsDataURL(file);
 };
-
 function render(){
  const p=pages[current],h=safe(p.heading),m=safe(p.message).replace(/\n/g,'<br>');
  const to=safe(document.getElementById('to').value);
  const from=safe(document.getElementById('from').value);
  const P=i=>pic(i);
  let html='';
-
  switch(p.layout){
  case 'cover':
  html=`<div class="cover striped">
   <div class="toplabel tiny">A LITTLE BOOK FOR ${to.toUpperCase()}</div>
-  <div class="mainphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
-  <div class="mini">${photos[1]?`<img src="${photos[1]}">`:'♡'}</div>
+  <div class="mainphoto">♡</div>
+  <div class="mini">♡</div>
   <h1 class="script">${h}</h1>
   <div class="badge">♡</div>
   <div class="deco" style="left:8%;bottom:8%;color:#ffe9dc;font-family:Caveat;font-size:22px">${from}</div>
   <div class="deco" style="right:8%;top:9%;font-size:27px;color:#f3c2c6">✦</div>
  </div>`;break;
-
  case 'letter':
  html=`<div class="letter">
   <div class="note">
@@ -841,11 +825,10 @@ function render(){
   </div>
   <div class="vinyl">
    <div class="recordtitle script">${to}</div>
-   <div class="recordphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+   <div class="recordphoto">♡</div>
    <div class="deco" style="bottom:7%;right:8%;color:#8b2c40;font-family:Caveat;font-size:22px">our favourite song ♡</div>
   </div>
  </div>`;break;
-
  case 'reasons':
  const list=p.message.split(/[.!?]/).filter(x=>x.trim()).slice(0,10);
  html=`<div class="reasons">
@@ -862,13 +845,12 @@ function render(){
    <div class="hand goldtext" style="font-size:21px">${from}</div>
   </div>
  </div>`;break;
-
  case 'thanks':
  html=`<div class="thanks">
   <div class="collage">
-   <div class="pic">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
-   <div class="pic">${photos[1]?`<img src="${photos[1]}">`:'♡'}</div>
-   <div class="pic">${photos[2]?`<img src="${photos[2]}">`:'♡'}</div>
+   <div class="pic">♡</div>
+   <div class="pic">♡</div>
+   <div class="pic">♡</div>
    <span class="deco" style="top:4%;left:4%;color:white;font-size:27px">✦</span>
    <span class="deco" style="bottom:5%;right:5%;color:white;font-size:25px">★</span>
   </div>
@@ -879,7 +861,6 @@ function render(){
    <div class="hand red" style="font-size:23px">${from}</div>
   </div>
  </div>`;break;
-
  case 'memories':
  html=`<div class="memories">
   <div class="tiny goldtext" style="text-align:center">THE LITTLE THINGS COLLECTION</div>
@@ -888,19 +869,17 @@ function render(){
   <div class="caption">${to} + me ♡</div>
   <div class="deco" style="top:8%;right:7%;color:#e9bd83">✦</div>
  </div>`;break;
-
  case 'final':
  html=`<div class="final">
   <div class="frame">
    <div class="tiny red">A LITTLE FOREVER NOTE</div>
    <h2 class="script">${h}</h2>
-   <div class="pic">${photos[0]?`<img src="${photos[0]}" style="filter:grayscale(100%)">`:'♡'}</div>
+   <div class="pic">♡</div>
    <p class="script">${m}</p>
    <div class="hand red" style="font-size:22px">${from}</div>
    <div class="deco" style="right:4%;bottom:4%;font-size:35px;color:#9c354b">♡</div>
   </div>
  </div>`;break;
-
  case 'film':
  html=`<div class="film">
   <div class="tiny goldtext" style="text-align:center">ROLL NO. 001 • OUR STORY</div>
@@ -909,7 +888,6 @@ function render(){
   <div class="filmcaption">${m}</div>
   <div class="tiny" style="text-align:center;margin-top:10px">${from}</div>
  </div>`;break;
-
  case 'ticket':
  html=`<div class="ticket">
   <div class="ticketbody">
@@ -917,19 +895,18 @@ function render(){
    <div class="ticketmain">
     <div class="tiny red">A SPECIAL INVITATION</div>
     <h2 class="script">${h}</h2>
-    <div class="ticketphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+    <div class="ticketphoto">♡</div>
     <p class="script">${m}</p>
     <div class="hand red" style="font-size:21px">${to} • ${from}</div>
    </div>
   </div>
  </div>`;break;
-
  case 'magazine':
  html=`<div class="magazine">
   <div class="tiny red" style="text-align:center">THE SPECIAL EDITION • NO. 01</div>
   <div class="masthead">${h}</div>
   <div class="magbody">
-   <div class="magphoto">${photos[0]?`<img src="${photos[0]}">`:'♡'}</div>
+   <div class="magphoto">♡</div>
    <div class="magtext">
     <div class="tiny red">OUR COVER STORY</div>
     <h2 class="script">${to}</h2>
@@ -939,7 +916,6 @@ function render(){
   </div>
   <div class="issue">A STORY WORTH KEEPING • ♡</div>
  </div>`;break;
-
  case 'polaroids':
  html=`<div class="polaroids">
   <div class="tiny red" style="text-align:center">A COLLECTION OF LITTLE MOMENTS</div>
@@ -949,7 +925,6 @@ function render(){
   </div>
   <div class="hand red" style="text-align:center;font-size:19px">${from}</div>
  </div>`;break;
-
  case 'envelope':
  html=`<div class="envelope">
   <div class="side" style="left:5%;top:15%">sealed with love</div>
@@ -962,7 +937,6 @@ function render(){
   </div>
   <div class="side" style="right:4%;bottom:12%">for ${to}</div>
  </div>`;break;
-
  case 'playlist':
  html=`<div class="playlist">
   <div class="sleeve">
@@ -985,26 +959,19 @@ function render(){
  document.getElementById('spread').innerHTML=html;
  applyTheme();
  document.getElementById('pageCount').textContent=(current+1)+' / '+pages.length;
+ bindPhotoSlots();
 }
-
-
 async function downloadPDF() {
   savePage();
   const old = current;
-
   const existing = document.getElementById('pdf-print-area');
   if (existing) existing.remove();
-
   const printArea = document.createElement('div');
   printArea.id = 'pdf-print-area';
-
   for (let i = 0; i < pages.length; i++) {
     current = i;
-    bindPhotoSlots();
-
     loadPage();
     render();
-
     const src = document.getElementById('spread');
     const page = src.cloneNode(true);
     page.style.width = '297mm';
@@ -1013,23 +980,18 @@ async function downloadPDF() {
     page.style.boxShadow = 'none';
     page.style.margin = '0';
     page.style.transform = 'none';
-
     const wrap = document.createElement('div');
     wrap.className = 'print-page';
     wrap.appendChild(page);
     printArea.appendChild(wrap);
   }
-
   document.body.appendChild(printArea);
-
   current = old;
   loadPage();
   render();
-
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
-
   const imgs = Array.from(printArea.querySelectorAll('img'));
   await Promise.all(imgs.map((img) => {
     if (img.complete) return Promise.resolve();
@@ -1038,22 +1000,18 @@ async function downloadPDF() {
       img.onerror = res;
     });
   }));
-
   const cleanup = () => {
     printArea.remove();
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);
-
   window.print();
 }
-
-
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
  makePages();current=0;photos=[];
+ pages.forEach(p=>p.slots={});
  document.getElementById('to').value='my favourite person';
-
  document.getElementById('from').value='your person ♡';
  document.getElementById('photoCount').textContent='No photos uploaded yet ♡';
  document.getElementById('photos').value='';
@@ -1061,6 +1019,7 @@ function resetAll(){
 }
 makePages();loadPage();render();
 </script>
+
 </body>
 </html>
 
