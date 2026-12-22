@@ -729,12 +729,7 @@ function bindPhotoSlots() {
     el.classList.add('photo-slot');
     el.dataset.slot = idx;
 
-    const slot = p.slots[idx] || {
-      src: photos[idx] || photos[0] || '',
-      scale: 1,
-      x: 0,
-      y: 0
-    };
+    const slot = p.slots[idx] || { src: '', scale: 1, x: 0, y: 0 };
     p.slots[idx] = slot;
 
     let img = el.querySelector('img');
@@ -746,11 +741,11 @@ function bindPhotoSlots() {
       }
       img.src = slot.src;
       applyCropStyle(img, slot);
-    } else if (!el.textContent.trim()) {
-      el.textContent = '♡ add a photo';
+    } else {
+      el.innerHTML = '♡ add a photo';
+      img = null;
     }
 
-    // Click -> sirf isi frame mein photo change
     el.onclick = (e) => {
       if (e.target.closest('.crop-bar')) return;
       document.querySelectorAll('.photo-slot.active-slot').forEach(x => x.classList.remove('active-slot'));
@@ -760,7 +755,6 @@ function bindPhotoSlots() {
       slotPicker.click();
     };
 
-    // Drag -> photo crop/position
     if (img) {
       let dragging = false, startX = 0, startY = 0;
       img.onpointerdown = (e) => {
@@ -779,29 +773,31 @@ function bindPhotoSlots() {
       img.onpointerup = () => { dragging = false; };
     }
 
-    // Zoom slider + reset
-    if (!el.querySelector('.crop-bar')) {
-      const bar = document.createElement('div');
+    let bar = el.querySelector('.crop-bar');
+    if (!bar) {
+      bar = document.createElement('div');
       bar.className = 'crop-bar';
       bar.innerHTML = `<input type="range" min="1" max="3" step="0.05" value="${slot.scale || 1}"><button type="button">Reset</button>`;
-      const range = bar.querySelector('input');
-      const resetBtn = bar.querySelector('button');
-      range.oninput = (e) => {
-        e.stopPropagation();
-        slot.scale = parseFloat(e.target.value);
-        applyCropStyle(el.querySelector('img'), slot);
-      };
-      resetBtn.onclick = (e) => {
-        e.stopPropagation();
-        slot.scale = 1; slot.x = 0; slot.y = 0;
-        range.value = 1;
-        applyCropStyle(el.querySelector('img'), slot);
-      };
       el.appendChild(bar);
     }
+    const range = bar.querySelector('input');
+    const resetBtn = bar.querySelector('button');
+    range.value = slot.scale || 1;
+    range.onclick = (e) => e.stopPropagation();
+    range.onpointerdown = (e) => e.stopPropagation();
+    range.oninput = (e) => {
+      e.stopPropagation();
+      slot.scale = parseFloat(e.target.value);
+      applyCropStyle(el.querySelector('img'), slot);
+    };
+    resetBtn.onclick = (e) => {
+      e.stopPropagation();
+      slot.scale = 1; slot.x = 0; slot.y = 0;
+      range.value = 1;
+      applyCropStyle(el.querySelector('img'), slot);
+    };
   });
 }
-
 slotPicker.onchange = () => {
   const file = slotPicker.files && slotPicker.files[0];
   if (!file || !activeSlot) return;
@@ -810,7 +806,7 @@ slotPicker.onchange = () => {
     const p = pages[activeSlot.pageIndex];
     ensurePageSlots(p);
     p.slots[activeSlot.slotIndex] = { src: ev.target.result, scale: 1, x: 0, y: 0 };
-    if (current === activeSlot.pageIndex) render();
+    if (current === activeSlot.pageIndex) bindPhotoSlots();
   };
   reader.readAsDataURL(file);
 };
