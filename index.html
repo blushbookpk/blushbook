@@ -994,17 +994,36 @@ async function downloadPDF() {
   const printArea = document.createElement('div');
   printArea.id = 'pdf-print-area';
 
+  const selectors = [
+    '.cover .mainphoto', '.cover .mini', '.vinyl .recordphoto', '.reasons .grid .photo',
+    '.thanks .pic', '.memories .memorygrid .photo', '.final .pic', '.film .strip .photo',
+    '.ticket .ticketphoto', '.magazine .magphoto', '.polaroids .polaroid .photo'
+  ];
+
   for (let i = 0; i < pages.length; i++) {
     current = i;
     loadPage();
     render();
     bindPhotoSlots();
 
+    const p = pages[i];
+    ensurePageSlots(p);
+
     const src = document.getElementById('spread');
     const page = src.cloneNode(true);
 
-    // Print mein crop-bar / sliders hata dein
     page.querySelectorAll('.crop-bar').forEach(b => b.remove());
+
+    const frames = [...page.querySelectorAll(selectors.join(', '))];
+    frames.forEach((el, idx) => {
+      const slot = p.slots[idx];
+      if (slot && slot.src) {
+        const isFinal = !!el.closest('.final .pic');
+        const filter = isFinal ? 'grayscale(100%)' : 'none';
+        const transform = `translate(${slot.x || 0}px, ${slot.y || 0}px) scale(${slot.scale || 1})`;
+        el.innerHTML = `<img src="${slot.src}" style="transform:${transform};filter:${filter};display:block;opacity:1;">`;
+      }
+    });
 
     page.style.width = '297mm';
     page.style.height = '210mm';
@@ -1045,6 +1064,7 @@ async function downloadPDF() {
   window.addEventListener('afterprint', cleanup);
   window.print();
 }
+
 
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
