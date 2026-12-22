@@ -6,68 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>blushbook ♡</title>
 <style>
-  @media print {
-  @page {
-    size: A4 landscape;
-    margin: 0;
-  }
-
-  * {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  body * {
-    visibility: hidden;
-  }
-
-  #pdf-print-area,
-  #pdf-print-area * {
-    visibility: visible !important;
-  }
-
-  #pdf-print-area {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 297mm;
-    margin: 0;
-    padding: 0;
-  }
-
-  #pdf-print-area .crop-bar {
-    display: none !important;
-  }
-
-  #pdf-print-area img {
-    display: block !important;
-    opacity: 1 !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-  }
-
-  .print-page {
-    width: 297mm;
-    height: 210mm;
-    overflow: hidden;
-    page-break-after: always;
-    break-after: page;
-  }
-
-  .print-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
+ @media print {
+  @page { size: A4 landscape; margin: 0; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  #spread, .toolbar, .sidebar, .topbar { display: none !important; }
+  #pdf-print-area, #pdf-print-area * { visibility: visible !important; }
+  #pdf-print-area { position: absolute; left: 0; top: 0; width: 297mm; margin: 0; padding: 0; }
+  #pdf-print-area .crop-bar { display: none !important; }
+  #pdf-print-area img { display: block !important; opacity: 1 !important; max-width: 100% !important; max-height: 100% !important; }
+  .print-page { width: 297mm; height: 210mm; overflow: hidden; page-break-after: always; break-after: page; }
+  .print-page:last-child { page-break-after: auto; break-after: auto; }
 }
 
-/* BLUSHBOOK PHOTO FIX ♡ */
-.spread img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  object-position: center;
-}
 
 /* Keep photos inside their scrapbook frames */
 .spread .mainphoto,
@@ -1062,6 +1012,9 @@ async function downloadPDF() {
     window.removeEventListener('afterprint', cleanup);
   };
   window.addEventListener('afterprint', cleanup);
+  await Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
+await new Promise(r => setTimeout(r, 150));
+
   window.print();
 }
 
