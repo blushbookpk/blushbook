@@ -979,90 +979,193 @@ async function downloadPDF() {
     savePage();
 
     const oldPage = current;
-    const { jsPDF } = window.jspdf;
+    const button = document.querySelector(
+        'button[onclick="downloadPDF()"]'
+    );
 
-    const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4'
-    });
+    if (button) {
+        button.disabled = true;
+        button.textContent = 'Creating PDF...';
+    }
 
     try {
-        // Wait for fonts to load
+        if (!window.jspdf || !window.html2canvas) {
+            throw new Error(
+                'PDF libraries are not loaded. Please check the html2canvas and jsPDF script links.'
+            );
+        }
+
         await document.fonts.ready;
 
-        for (let i = 0; i < pages.length; i++) {
+        const { jsPDF } = window.jspdf;
 
+        const pdf = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a4',
+            compress: true
+        });
+
+        for (let i = 0; i < pages.length; i++) {
             current = i;
+
             loadPage();
             render();
 
-            // Allow the browser to finish rendering
-            await new Promise(resolve =>
-                requestAnimationFrame(() =>
-                    requestAnimationFrame(resolve)
-                )
-            );
-
             const spread = document.getElementById('spread');
 
-            // Capture the COMPLETE scrapbook design
-          const canvas = await html2canvas(spread, {
-    scale: 3,
-   backgroundColor: null,
-    useCORS: true,
-    allowTaint: true,
-    logging: true,
-    foreignObjectRendering: false,
-    width: spread.scrollWidth,
-    height: spread.scrollHeight,
-    windowWidth: spread.scrollWidth,
-    windowHeight: spread.scrollHeight,
-   onclone: (clonedDoc) => {
-    const clonedSpread = clonedDoc.getElementById('spread');
+            if (!spread) {
+                throw new Error('Scrapbook page could not be found.');
+            }
 
-    if (clonedSpread) {
-        clonedSpread.style.width = spread.offsetWidth + 'px';
-        clonedSpread.style.height = spread.offsetHeight + 'px';
-        clonedSpread.style.aspectRatio = getComputedStyle(spread).aspectRatio;
-        clonedSpread.style.overflow = 'hidden';
-    }
+            // Make sure photo slots and their images are rendered.
+            if (typeof bindPhotoSlots === 'function') {
+                bindPhotoSlots();
+            }
 
-    clonedDoc.querySelectorAll('.crop-bar').forEach(el => {
-        el.style.display = 'none';
-    });
-}
-            const image = canvas.toDataURL('image/png');
+            // Wait for the browser to finish rendering.
+            await new Promise(resolve => {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(resolve);
+                });
+            });
 
-            // Add a new PDF page
+            // Wait for all photos on this page to load.
+            const images = Array.from(spread.querySelectorAll('img'));
+
+            await Promise.all(
+                images.map(img => {
+                    if (img.complete && img.naturalWidth > 0) {
+                        return Promise.resolve();
+                    }
+
+                    if (typeof img.decode === 'function') {
+                        return img.decode().catch(() => {});
+                    }
+
+                    return new Promise(resolve => {
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                    });
+                })
+            );
+
+            await document.fonts.ready;
+
+            const rect = spread.getBoundingClientRect();
+
+            if (!rect.width || !rect.height) {
+                throw new Error('Scrapbook page has no visible dimensions.');
+            }
+
+            const canvas = await html2canvas(spread, {
+                scale: 2,
+                backgroundColor: null,
+                useCORS: true,
+                allowTaint: false,
+                logging: false,
+                foreignObjectRendering: false,
+
+                width: Math.round(rect.width),
+                height: Math.round(rect.height),
+
+                windowWidth: Math.max(
+                    document.documentElement.clientWidth,
+                    1024
+                ),
+
+                windowHeight: Math.max(
+                    document.documentElement.clientHeight,
+                    768
+                ),
+
+                scrollX: 0,
+                scrollY: 0,
+
+                ignoreElements: element =>
+                    element.classList?.contains('crop-bar') ||
+                    element.classList?.contains('resize-handle'),
+
+                onclone: clonedDoc => {
+                    const clonedSpread =
+                        clonedDoc.getElementById('spread');
+
+                    if (clonedSpread) {
+                        clonedSpread.style.width = rect.width + 'px';
+                        clonedSpread.style.height = rect.height + 'px';
+                        clonedSpread.style.maxWidth = 'none';
+                        clonedSpread.style.maxHeight = 'none';
+                        clonedSpread.style.overflow = 'hidden';
+                        clonedSpread.style.margin = '0';
+                    }
+
+                    clonedDoc.querySelectorAll(
+                        '.crop-bar, .resize-handle'
+                    ).forEach(element => {
+                        element.style.display = 'none';
+                    });
+                }
+            });
+
+            const imageData = canvas.toDataURL('image/jpeg', 0.95);
+
             if (i > 0) {
                 pdf.addPage('a4', 'landscape');
             }
 
-            // Place the complete scrapbook page
+            // Fit the complete scrapbook page inside the PDF page.
+            const pageWidth = 297;
+            const pageHeight = 210;
+
+            const imageRatio = canvas.width / canvas.height;
+            const pageRatio = pageWidth / pageHeight;
+
+            let finalWidth;
+            let finalHeight;
+
+            if (imageRatio > pageRatio) {
+                finalWidth = pageWidth;
+                finalHeight = pageWidth / imageRatio;
+            } else {
+                finalHeight = pageHeight;
+                finalWidth = pageHeight * imageRatio;
+            }
+
+            const x = (pageWidth - finalWidth) / 2;
+            const y = (pageHeight - finalHeight) / 2;
+
             pdf.addImage(
-                image,
-                'PNG',
-                0,
-                0,
-                297,
-                210
+                imageData,
+                'JPEG',
+                x,
+                y,
+                finalWidth,
+                finalHeight,
+                undefined,
+                'FAST'
             );
         }
 
-        pdf.save('blushbook.pdf');
+        pdf.save('blushbook-scrapbook.pdf');
 
     } catch (error) {
-        console.error('PDF export failed:', error);
-        alert('Something went wrong while creating your PDF. Please try again.');
+        console.error('PDF export error:', error);
+
+        alert(
+            'PDF export failed. Please check the browser console for details.'
+        );
+
     } finally {
-        // Restore the page the user was viewing
         current = oldPage;
         loadPage();
         render();
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = 'Download PDF';
+        }
     }
 }
-
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
  makePages();current=0;photos=[];
