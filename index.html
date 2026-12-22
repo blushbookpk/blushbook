@@ -6,17 +6,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>blushbook ♡</title>
 <style>
- @media print {
-  @page { size: A4 landscape; margin: 0; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-  #spread, .toolbar, .sidebar, .topbar { display: none !important; }
-  #pdf-print-area, #pdf-print-area * { visibility: visible !important; }
-  #pdf-print-area { position: absolute; left: 0; top: 0; width: 297mm; margin: 0; padding: 0; }
-  #pdf-print-area .crop-bar { display: none !important; }
-  #pdf-print-area img { display: block !important; opacity: 1 !important; max-width: 100% !important; max-height: 100% !important; }
-  .print-page { width: 297mm; height: 210mm; overflow: hidden; page-break-after: always; break-after: page; }
-  .print-page:last-child { page-break-after: auto; break-after: auto; }
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body > :not(#pdf-print-area) {
+    display: none !important;
+  }
+
+  #pdf-print-area {
+    display: block !important;
+    width: 297mm;
+    margin: 0;
+    padding: 0;
+  }
+
+  #pdf-print-area .crop-bar {
+    display: none !important;
+  }
+
+  #pdf-print-area img {
+    display: block !important;
+    opacity: 1 !important;
+  }
+
+  .print-page {
+    width: 297mm;
+    height: 210mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
 }
+
 
 
 /* Keep photos inside their scrapbook frames */
@@ -964,16 +998,20 @@ async function downloadPDF() {
 
     page.querySelectorAll('.crop-bar').forEach(b => b.remove());
 
-    const frames = [...page.querySelectorAll(selectors.join(', '))];
+        const frames = [...page.querySelectorAll(selectors.join(', '))];
     frames.forEach((el, idx) => {
       const slot = p.slots[idx];
       if (slot && slot.src) {
-        const isFinal = !!el.closest('.final .pic');
-        const filter = isFinal ? 'grayscale(100%)' : 'none';
-        const transform = `translate(${slot.x || 0}px, ${slot.y || 0}px) scale(${slot.scale || 1})`;
-        el.innerHTML = `<img src="${slot.src}" style="transform:${transform};filter:${filter};display:block;opacity:1;">`;
+        const img = document.createElement('img');
+        img.src = slot.src;
+        img.style.transform = `translate(${slot.x || 0}px, ${slot.y || 0}px) scale(${slot.scale || 1})`;
+        img.style.filter = el.closest('.final .pic') ? 'grayscale(100%)' : 'none';
+        img.style.display = 'block';
+        img.style.opacity = '1';
+        el.replaceChildren(img);
       }
     });
+
 
     page.style.width = '297mm';
     page.style.height = '210mm';
