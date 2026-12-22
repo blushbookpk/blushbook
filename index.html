@@ -1009,7 +1009,7 @@ async function downloadPDF() {
             // Capture the COMPLETE scrapbook design
           const canvas = await html2canvas(spread, {
     scale: 3,
-    backgroundColor: '#fff2df',
+   backgroundColor: null,
     useCORS: true,
     allowTaint: true,
     logging: true,
@@ -1018,21 +1018,20 @@ async function downloadPDF() {
     height: spread.scrollHeight,
     windowWidth: spread.scrollWidth,
     windowHeight: spread.scrollHeight,
-    onclone: (clonedDoc) => {
-        const clonedSpread = clonedDoc.getElementById('spread');
+   onclone: (clonedDoc) => {
+    const clonedSpread = clonedDoc.getElementById('spread');
 
-        if (clonedSpread) {
-            clonedSpread.style.width = '900px';
-            clonedSpread.style.height = '666px';
-            clonedSpread.style.aspectRatio = 'auto';
-            clonedSpread.style.overflow = 'hidden';
-        }
-
-        clonedDoc.querySelectorAll('.crop-bar').forEach(el => {
-            el.style.display = 'none';
-        });
+    if (clonedSpread) {
+        clonedSpread.style.width = spread.offsetWidth + 'px';
+        clonedSpread.style.height = spread.offsetHeight + 'px';
+        clonedSpread.style.aspectRatio = getComputedStyle(spread).aspectRatio;
+        clonedSpread.style.overflow = 'hidden';
     }
-});
+
+    clonedDoc.querySelectorAll('.crop-bar').forEach(el => {
+        el.style.display = 'none';
+    });
+}
             const image = canvas.toDataURL('image/png');
 
             // Add a new PDF page
