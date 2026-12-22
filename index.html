@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>blushbook ♡</title>
 <style>
-@media print {
+  @media print {
   @page {
     size: A4 landscape;
     margin: 0;
@@ -23,7 +23,7 @@
 
   #pdf-print-area,
   #pdf-print-area * {
-    visibility: visible;
+    visibility: visible !important;
   }
 
   #pdf-print-area {
@@ -33,6 +33,17 @@
     width: 297mm;
     margin: 0;
     padding: 0;
+  }
+
+  #pdf-print-area .crop-bar {
+    display: none !important;
+  }
+
+  #pdf-print-area img {
+    display: block !important;
+    opacity: 1 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
   }
 
   .print-page {
@@ -48,6 +59,7 @@
     break-after: auto;
   }
 }
+
 /* BLUSHBOOK PHOTO FIX ♡ */
 .spread img {
   width: 100%;
