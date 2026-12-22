@@ -1007,16 +1007,32 @@ async function downloadPDF() {
             const spread = document.getElementById('spread');
 
             // Capture the COMPLETE scrapbook design
-            const canvas = await html2canvas(spread, {
-                scale: 2,
-                useCORS: true,
-                allowTaint: false,
-                backgroundColor: null,
-                logging: false,
-                ignoreElements: element =>
-                    element.classList?.contains('crop-bar')
-            });
+          const canvas = await html2canvas(spread, {
+    scale: 3,
+    backgroundColor: '#fff2df',
+    useCORS: true,
+    allowTaint: true,
+    logging: true,
+    foreignObjectRendering: false,
+    width: spread.scrollWidth,
+    height: spread.scrollHeight,
+    windowWidth: spread.scrollWidth,
+    windowHeight: spread.scrollHeight,
+    onclone: (clonedDoc) => {
+        const clonedSpread = clonedDoc.getElementById('spread');
 
+        if (clonedSpread) {
+            clonedSpread.style.width = '900px';
+            clonedSpread.style.height = '666px';
+            clonedSpread.style.aspectRatio = 'auto';
+            clonedSpread.style.overflow = 'hidden';
+        }
+
+        clonedDoc.querySelectorAll('.crop-bar').forEach(el => {
+            el.style.display = 'none';
+        });
+    }
+});
             const image = canvas.toDataURL('image/png');
 
             // Add a new PDF page
