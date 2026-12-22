@@ -583,7 +583,9 @@ Love, always. ♡</textarea></div>
 </main>
 
 <div class="footer">made with love, <br>  hanni ♡</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
 <script>
 const defaults=[
  ['cover','Happy Anniversary ♡','To my favourite person, happy anniversary. Here is to all our little moments.'],
@@ -974,17 +976,25 @@ function render(){
 async function downloadPDF() {
   savePage();
   const old = current;
-  const existing = document.getElementById('pdf-print-area');
-  if (existing) existing.remove();
 
-  const printArea = document.createElement('div');
-  printArea.id = 'pdf-print-area';
+  const { jsPDF } = window.jspdf;
+  // A4 landscape in mm: 297 x 210
+  const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [297, 210] });
 
   const selectors = [
     '.cover .mainphoto', '.cover .mini', '.vinyl .recordphoto', '.reasons .grid .photo',
     '.thanks .pic', '.memories .memorygrid .photo', '.final .pic', '.film .strip .photo',
     '.ticket .ticketphoto', '.magazine .magphoto', '.polaroids .polaroid .photo'
   ];
+
+  const loadImage = (src) => new Promise((resolve) => {
+    if (!src) return resolve(null);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
 
   for (let i = 0; i < pages.length; i++) {
     current = i;
@@ -993,71 +1003,83 @@ async function downloadPDF() {
     bindPhotoSlots();
 
     const p = pages[i];
-    ensurePageSlots(p);
+    if (typeof ensurePageSlots === 'function') ensurePageSlots(p);
 
-    const src = document.getElementById('spread');
-    const page = src.cloneNode(true);
+    const spread = document.getElementById('spread');
+    spread.querySelectorAll('.crop-bar').forEach(b => { b.style.display = 'none'; });
 
-    page.querySelectorAll('.crop-bar').forEach(b => b.remove());
+    const canvas = document.createElement('canvas');
+    canvas.width = 1485; // crisp landscape resolution
+    canvas.height = 1050;
+    const ctx = canvas.getContext('2d');
 
-        const frames = [...page.querySelectorAll(selectors.join(', '))];
-    frames.forEach((el, idx) => {
-      const slot = p.slots[idx];
-      if (slot && slot.src) {
-        const img = document.createElement('img');
-        img.src = slot.src;
-        img.style.transform = `translate(${slot.x || 0}px, ${slot.y || 0}px) scale(${slot.scale || 1})`;
-        img.style.filter = el.closest('.final .pic') ? 'grayscale(100%)' : 'none';
-        img.style.display = 'block';
-        img.style.opacity = '1';
-        el.replaceChildren(img);
+    // Base background from computed style or blush fallback
+    const bg = getComputedStyle(spread).backgroundColor || '#f7e6ec';
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const spreadRect = spread.getBoundingClientRect();
+    const scaleX = canvas.width / Math.max(spreadRect.width, 1);
+    const scaleY = canvas.height / Math.max(spreadRect.height, 1);
+
+    const frames = [...spread.querySelectorAll(selectors.join(', '))];
+    for (let idx = 0; idx < frames.length; idx++) {
+      const el = frames[idx];
+      const slot = p.slots && p.slots[idx];
+      if (!slot || !slot.src) continue;
+
+      const img = await loadImage(slot.src);
+      if (!img) continue;
+
+      const r = el.getBoundingClientRect();
+      const dx = (r.left - spreadRect.left) * scaleX;
+      const dy = (r.top - spreadRect.top) * scaleY;
+      const dw = r.width * scaleX;
+      const dh = r.height * scaleY;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(dx, dy, dw, dh);
+      ctx.clip();
+
+      if (el.closest('.final .pic')) {
+        ctx.filter = 'grayscale(100%)';
       }
-    });
 
+      const zoom = slot.scale || 1;
+      const tx = (slot.x || 0) * scaleX;
+      const ty = (slot.y || 0) * scaleY;
 
-    page.style.width = '297mm';
-    page.style.height = '210mm';
-    page.style.aspectRatio = 'auto';
-    page.style.boxShadow = 'none';
-    page.style.margin = '0';
-    page.style.transform = 'none';
+      const imgRatio = img.naturalWidth / img.naturalHeight;
+      const boxRatio = dw / dh;
+      let drawW = dw;
+      let drawH = dh;
+      if (imgRatio > boxRatio) {
+        drawH = dh * zoom;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = dw * zoom;
+        drawH = drawW / imgRatio;
+      }
 
-    const wrap = document.createElement('div');
-    wrap.className = 'print-page';
-    wrap.appendChild(page);
-    printArea.appendChild(wrap);
+      const drawX = dx + (dw - drawW) / 2 + tx;
+      const drawY = dy + (dh - drawH) / 2 + ty;
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    }
+
+    const imgData = canvas.toDataURL('image/jpeg', 0.92);
+    if (i > 0) pdf.addPage([297, 210], 'landscape');
+    pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
   }
 
-  document.body.appendChild(printArea);
   current = old;
   loadPage();
   render();
   bindPhotoSlots();
 
-  if (document.fonts && document.fonts.ready) {
-    await document.fonts.ready;
-  }
-
-  const imgs = Array.from(printArea.querySelectorAll('img'));
-  await Promise.all(imgs.map((img) => {
-    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-    return new Promise((res) => {
-      img.onload = res;
-      img.onerror = res;
-    });
-  }));
-
-  const cleanup = () => {
-    printArea.remove();
-    window.removeEventListener('afterprint', cleanup);
-  };
-  window.addEventListener('afterprint', cleanup);
-  await Promise.all(imgs.map(img => img.decode ? img.decode().catch(() => {}) : Promise.resolve()));
-await new Promise(r => setTimeout(r, 150));
-
-  window.print();
+  pdf.save('blushbook.pdf');
 }
-
 
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
