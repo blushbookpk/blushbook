@@ -978,40 +978,54 @@ async function downloadPDF() {
   const old = current;
   const existing = document.getElementById('pdf-print-area');
   if (existing) existing.remove();
+
   const printArea = document.createElement('div');
   printArea.id = 'pdf-print-area';
+
   for (let i = 0; i < pages.length; i++) {
     current = i;
     loadPage();
     render();
+    bindPhotoSlots();
+
     const src = document.getElementById('spread');
     const page = src.cloneNode(true);
+
+    // Print mein crop-bar / sliders hata dein
+    page.querySelectorAll('.crop-bar').forEach(b => b.remove());
+
     page.style.width = '297mm';
     page.style.height = '210mm';
     page.style.aspectRatio = 'auto';
     page.style.boxShadow = 'none';
     page.style.margin = '0';
     page.style.transform = 'none';
+
     const wrap = document.createElement('div');
     wrap.className = 'print-page';
     wrap.appendChild(page);
     printArea.appendChild(wrap);
   }
+
   document.body.appendChild(printArea);
   current = old;
   loadPage();
   render();
+  bindPhotoSlots();
+
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
   }
+
   const imgs = Array.from(printArea.querySelectorAll('img'));
   await Promise.all(imgs.map((img) => {
-    if (img.complete) return Promise.resolve();
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
     return new Promise((res) => {
       img.onload = res;
       img.onerror = res;
     });
   }));
+
   const cleanup = () => {
     printArea.remove();
     window.removeEventListener('afterprint', cleanup);
@@ -1019,6 +1033,7 @@ async function downloadPDF() {
   window.addEventListener('afterprint', cleanup);
   window.print();
 }
+
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
  makePages();current=0;photos=[];
