@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -975,244 +974,91 @@ function render(){
  bindPhotoSlots();
 }
 
-
-            await document.fonts.ready;
-
-            const rect = spread.getBoundingClientRect();
-
-            if (!rect.width || !rect.height) {
-                throw new Error('Scrapbook page has no visible dimensions.');
-            }
-
 async function downloadPDF() {
     savePage();
 
     const oldPage = current;
-    const button = document.querySelector(
-        'button[onclick="downloadPDF()"]'
-    );
+    const { jsPDF } = window.jspdf;
 
-    const oldButtonText = button ? button.textContent : '';
-
-    let printArea = null;
-    let printStyle = null;
-    let cleaned = false;
-
-    function cleanup() {
-        if (cleaned) return;
-        cleaned = true;
-
-        if (printArea) printArea.remove();
-        if (printStyle) printStyle.remove();
-
-        current = oldPage;
-        loadPage();
-        render();
-
-        if (button) {
-            button.disabled = false;
-            button.textContent = oldButtonText;
-        }
-    }
+    const pdf = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        format: 'a4'
+    });
 
     try {
-        if (button) {
-            button.disabled = true;
-            button.textContent = 'Preparing your scrapbook...';
-        }
-
+        // Wait for fonts to load
         await document.fonts.ready;
 
-        // Create a separate area containing every scrapbook page.
-        printArea = document.createElement('div');
-        printArea.id = 'pdf-print-area';
-
-        printStyle = document.createElement('style');
-        printStyle.id = 'blushbook-print-fix';
-
-        printStyle.textContent = `
-            #pdf-print-area {
-                display: none;
-            }
-
-            @media print {
-                @page {
-                    size: A4 landscape;
-                    margin: 0;
-                }
-
-                html, body {
-                    width: 297mm !important;
-                    margin: 0 !important;
-                    padding: 0 !important;
-                    background: white !important;
-                    overflow: visible !important;
-                    -webkit-print-color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                }
-
-                body > *:not(#pdf-print-area) {
-                    display: none !important;
-                }
-
-                #pdf-print-area {
-                    display: block !important;
-                    width: 297mm !important;
-                    margin: 0 !important;
-                    padding: 0 !important;
-                }
-
-                #pdf-print-area .print-page {
-                    display: block !important;
-                    width: 297mm !important;
-                    height: 210mm !important;
-                    overflow: hidden !important;
-                    position: relative !important;
-                    page-break-after: always !important;
-                    break-after: page !important;
-                    background: white;
-                }
-
-                #pdf-print-area .print-page:last-child {
-                    page-break-after: auto !important;
-                    break-after: auto !important;
-                }
-
-                #pdf-print-area .spread {
-                    display: block !important;
-                    width: 297mm !important;
-                    height: 210mm !important;
-                    max-width: none !important;
-                    max-height: none !important;
-                    aspect-ratio: auto !important;
-                    margin: 0 !important;
-                    overflow: hidden !important;
-                    box-shadow: none !important;
-                    -webkit-print-color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                }
-
-                #pdf-print-area .crop-bar {
-                    display: none !important;
-                }
-
-                #pdf-print-area img {
-                    display: block !important;
-                    opacity: 1 !important;
-                    visibility: visible !important;
-                    max-width: 100% !important;
-                }
-
-                #pdf-print-area * {
-                    -webkit-print-color-adjust: exact !important;
-                    print-color-adjust: exact !important;
-                }
-            }
-        `;
-
-        document.head.appendChild(printStyle);
-        document.body.appendChild(printArea);
-
-        // Render and copy every scrapbook page.
         for (let i = 0; i < pages.length; i++) {
-            current = i;
 
+            current = i;
             loadPage();
             render();
 
-            await new Promise(resolve => {
-                requestAnimationFrame(() => {
-                    requestAnimationFrame(resolve);
-                });
-            });
+            // Allow the browser to finish rendering
+            await new Promise(resolve =>
+                requestAnimationFrame(() =>
+                    requestAnimationFrame(resolve)
+                )
+            );
 
             const spread = document.getElementById('spread');
 
-            if (!spread) {
-                throw new Error('Scrapbook page not found.');
+            // Capture the COMPLETE scrapbook design
+          const canvas = await html2canvas(spread, {
+    scale: 3,
+   backgroundColor: null,
+    useCORS: true,
+    allowTaint: true,
+    logging: true,
+    foreignObjectRendering: false,
+    width: spread.scrollWidth,
+    height: spread.scrollHeight,
+    windowWidth: spread.scrollWidth,
+    windowHeight: spread.scrollHeight,
+   onclone: (clonedDoc) => {
+    const clonedSpread = clonedDoc.getElementById('spread');
+
+    if (clonedSpread) {
+        clonedSpread.style.width = spread.offsetWidth + 'px';
+        clonedSpread.style.height = spread.offsetHeight + 'px';
+        clonedSpread.style.aspectRatio = getComputedStyle(spread).aspectRatio;
+        clonedSpread.style.overflow = 'hidden';
+    }
+
+    clonedDoc.querySelectorAll('.crop-bar').forEach(el => {
+        el.style.display = 'none';
+    });
+}
+            const image = canvas.toDataURL('image/png');
+
+            // Add a new PDF page
+            if (i > 0) {
+                pdf.addPage('a4', 'landscape');
             }
 
-            // Wait for uploaded photos.
-            const images = [...spread.querySelectorAll('img')];
-
-            await Promise.all(
-                images.map(img => {
-                    if (img.complete && img.naturalWidth > 0) {
-                        return Promise.resolve();
-                    }
-
-                    if (typeof img.decode === 'function') {
-                        return img.decode().catch(() => {});
-                    }
-
-                    return new Promise(resolve => {
-                        img.onload = resolve;
-                        img.onerror = resolve;
-                    });
-                })
+            // Place the complete scrapbook page
+            pdf.addImage(
+                image,
+                'PNG',
+                0,
+                0,
+                297,
+                210
             );
-
-            await document.fonts.ready;
-
-            const page = document.createElement('div');
-            page.className = 'print-page';
-
-            const clonedSpread = spread.cloneNode(true);
-
-            // Remove editing controls, but keep the photos.
-            clonedSpread.querySelectorAll(
-                '.crop-bar'
-            ).forEach(el => el.remove());
-
-            clonedSpread.querySelectorAll(
-                '.active-slot'
-            ).forEach(el => {
-                el.classList.remove('active-slot');
-            });
-
-            // Copy current photo sources and crop positions.
-            const originalImages = spread.querySelectorAll('img');
-            const clonedImages = clonedSpread.querySelectorAll('img');
-
-            originalImages.forEach((img, index) => {
-                if (clonedImages[index]) {
-                    clonedImages[index].src = img.src;
-                    clonedImages[index].style.cssText = img.style.cssText;
-                }
-            });
-
-            page.appendChild(clonedSpread);
-            printArea.appendChild(page);
         }
 
-        // Restore the selected page after printing.
+        pdf.save('blushbook.pdf');
+
+    } catch (error) {
+        console.error('PDF export failed:', error);
+        alert('Something went wrong while creating your PDF. Please try again.');
+    } finally {
+        // Restore the page the user was viewing
         current = oldPage;
         loadPage();
         render();
-
-        await document.fonts.ready;
-
-        await new Promise(resolve => {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(resolve);
-            });
-        });
-
-        // Open the browser's native PDF/print window.
-        window.addEventListener('afterprint', cleanup, { once: true });
-
-        window.print();
-
-        cleanup();
-
-    } catch (error) {
-        console.error('Blushbook PDF error:', error);
-
-        alert(
-            'Something went wrong while preparing your PDF. Please check the browser console.'
-        );
-
-        cleanup();
     }
 }
 
@@ -1231,5 +1077,3 @@ makePages();loadPage();render();
 
 </body>
 </html>
-
-
