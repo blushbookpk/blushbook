@@ -1185,19 +1185,19 @@ try{
 
 <script>
 // PUT YOUR EMAIL HERE: feedback is sent to this address
-const FEEDBACK_EMAIL='blushbooksupport@gmail.com';
-async function sendFeedback(btn){
+const FEEDBACK_EMAIL='blushbooksupport@gmailcom';
+function sendFeedback(){
  const text=document.getElementById('feedbackText'),status=document.getElementById('feedbackStatus');
  if(!text.value.trim()){status.textContent='Write something first ♡';return;}
  if(!FEEDBACK_EMAIL.includes('@')&&FEEDBACK_EMAIL.length<20){status.textContent='Feedback is not set up yet.';return;}
- btn.disabled=true;status.textContent='Sending...';
- try{
-  const r=await fetch('https://formsubmit.co/ajax/'+FEEDBACK_EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({rating:document.getElementById('rating').value,message:text.value.trim(),_subject:'Blushbook feedback'})});
-  const d=await r.json();
-  if(String(d.success)!=='true')throw new Error(d.message);
-  text.value='';status.textContent='Thank you for your feedback ♡';
- }catch(e){console.error(e);status.textContent='That did not send. Please try again.';}
- btn.disabled=false;
+ const form=document.createElement('form');
+ form.method='POST';form.action='https://formsubmit.co/'+FEEDBACK_EMAIL;form.target='_blank';
+ const values={rating:document.getElementById('rating').value,message:text.value.trim(),_subject:'Blushbook feedback'};
+ for(const [name,value] of Object.entries(values)){
+  const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);
+ }
+ document.body.appendChild(form);form.submit();form.remove();
+ status.textContent='Finish sending in the new tab ♡';
 }
 </script>
 </body>
