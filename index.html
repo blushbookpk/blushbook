@@ -980,7 +980,7 @@ async function downloadPDF() {
     try {
         if (btn) {
             btn.disabled = true;
-            btn.textContent = 'Creating PDF...';
+            btn.textContent = 'Preparing scrapbook...';
         }
 
         await document.fonts.ready;
@@ -994,90 +994,98 @@ async function downloadPDF() {
             compress: true
         });
 
-        const oldCurrent = current;
+        const spread = document.getElementById('spread');
+
+        const originalPage = current;
 
         for (let i = 0; i < pages.length; i++) {
-            current = i;
-            loadPage();
-            render();
 
-            await new Promise(resolve =>
-                requestAnimationFrame(() =>
-                    requestAnimationFrame(resolve)
-                )
+            if (i !== current) {
+                current = i;
+                loadPage();
+                render();
+
+                await new Promise(resolve =>
+                    requestAnimationFrame(() =>
+                        requestAnimationFrame(resolve)
+                    )
+                );
+            }
+
+            const page = document.getElementById('spread');
+
+            // Wait for every photo to finish loading
+            await Promise.all(
+                [...page.querySelectorAll('img')].map(img => {
+                    if (img.complete) return Promise.resolve();
+
+                    return new Promise(resolve => {
+                        img.onload = resolve;
+                        img.onerror = resolve;
+                    });
+                })
             );
 
-            const spread = document.getElementById('spread');
+            const rect = page.getBoundingClientRect();
 
-            const canvas = await html2canvas(spread, {
+            const canvas = await html2canvas(page, {
                 scale: 3,
+                width: rect.width,
+                height: rect.height,
+                x: 0,
+                y: 0,
+                backgroundColor: null,
                 useCORS: true,
                 allowTaint: false,
-                backgroundColor: null,
                 logging: false,
                 imageTimeout: 0,
                 foreignObjectRendering: false,
-                scrollX: 0,
-                scrollY: 0,
-                onclone: async (doc) => {
-                    await doc.fonts.ready;
+                scrollX: -window.scrollX,
+                scrollY: -window.scrollY,
 
-                    doc.querySelectorAll('.crop-bar').forEach(el => {
-                        el.style.display = 'none';
-                    });
-
-                    doc.querySelectorAll('.photo-slot').forEach(el => {
-                        el.classList.remove('active-slot');
-                    });
-                }
+                ignoreElements: element =>
+                    element.classList?.contains('crop-bar')
             });
 
-            const imgData = canvas.toDataURL('image/jpeg', 1);
+            const image = canvas.toDataURL('image/png');
 
             if (i > 0) {
                 pdf.addPage('a4', 'landscape');
             }
 
-            const pageWidth = 297;
-            const pageHeight = 210;
+            const pw = 297;
+            const ph = 210;
 
-            const ratio = canvas.width / canvas.height;
+            const scale = Math.min(
+                pw / canvas.width,
+                ph / canvas.height
+            );
 
-            let width = pageWidth;
-            let height = width / ratio;
-
-            if (height > pageHeight) {
-                height = pageHeight;
-                width = height * ratio;
-            }
-
-            const x = (pageWidth - width) / 2;
-            const y = (pageHeight - height) / 2;
+            const w = canvas.width * scale;
+            const h = canvas.height * scale;
 
             pdf.addImage(
-                imgData,
-                'JPEG',
-                x,
-                y,
-                width,
-                height,
-                undefined,
-                'FAST'
+                image,
+                'PNG',
+                (pw - w) / 2,
+                (ph - h) / 2,
+                w,
+                h
             );
 
             canvas.width = 0;
             canvas.height = 0;
         }
 
-        pdf.save('blushbook.pdf');
-
-        current = oldCurrent;
+        current = originalPage;
         loadPage();
         render();
 
+        pdf.save('blushbook.pdf');
+
     } catch (error) {
-        console.error('PDF Export Error:', error);
-        alert('PDF export failed. Please try again.');
+        console.error(error);
+        alert('PDF export failed: ' + error.message);
     } finally {
         if (btn) {
             btn.disabled = false;
@@ -1085,7 +1093,6 @@ async function downloadPDF() {
         }
     }
 }
-
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
  makePages();current=0;photos=[];
