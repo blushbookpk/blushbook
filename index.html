@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>blushbook ♡</title>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;family=Pacifico&amp;family=Caveat:wght@500;600&amp;family=Space+Mono&amp;display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;display=swap">
 <style>
 @media print {
   @page {
@@ -76,7 +78,6 @@
   background: #ead8ce;
 }
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Pacifico&family=Caveat:wght@500;600&family=Space+Mono&display=swap');
 
 :root{
  --red:#9e263b;--dark:#651b2b;--pink:#f1b8c5;
@@ -268,11 +269,11 @@ button{cursor:pointer}
 .memories{height:100%;background:#761d30;color:#f9e9d9;padding:5%;position:relative}
 .memories:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#ffffff08 0 2px,transparent 2px 9px)}
 .memories h2{text-align:center;font-size:clamp(23px,3.5vw,38px);position:relative}
-.memories .memorygrid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;height:72%}
+.memories .memorygrid{position:relative;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:12px;height:72%}
 .memories .memorygrid .photo{border:7px solid #fff6e7;box-shadow:0 4px 10px #0005}
 .memories .memorygrid .photo:nth-child(2n){transform:rotate(3deg)}
 .memories .memorygrid .photo:nth-child(2n+1){transform:rotate(-3deg)}
-.memories .memorygrid .photo:nth-child(3){grid-row:span 2}
+.memories .memorygrid .photo:nth-child(3),.memories .memorygrid .photo:nth-child(4){grid-row:span 2}
 .memories .caption{position:absolute;bottom:4%;left:39%;background:#fff1df;color:#7a2538;padding:5px 12px;transform:rotate(-4deg);font-family:'Caveat';font-size:20px}
 
 /* 6 FINAL */
@@ -371,6 +372,7 @@ button{cursor:pointer}
 .spread .cover h1,.spread .memories,.spread .reasons .right,.spread .ticket .stub,.spread .playlist .sleeve{color:var(--theme-paper)}
 .spread h2,.spread .letter h2,.spread .thanks h2,.spread .final h2,.spread .ticketmain h2,.spread .magtext h2,.spread .playlist h2,.spread .polaroids h2,.spread .envelope h2,.spread .red,.spread .letter .sign,.spread .envelope .side{color:var(--theme-deep)}
 .spread .reasons .right h2,.spread .goldtext{color:var(--theme-gold)}
+.spread .memories h2,.spread .film h2{color:var(--theme-paper)}
 .spread .ribbon{background:var(--theme-accent)}
 .spread .memories .caption{background:var(--theme-paper);color:var(--theme-deep)}
 .spread .film .filmcaption{color:var(--theme-soft)}
@@ -469,13 +471,66 @@ button{cursor:pointer}
   .crop-bar { display: none !important; }
 }
 
+.newpic{overflow:hidden;position:relative;background:var(--theme-soft);border:7px solid #fff;box-shadow:0 4px 10px #0003;text-align:center}
+.spread .new{height:100%;padding:6%;background:var(--theme-paper);display:flex;flex-direction:column;text-align:center;gap:12px}
+.spread .new.striped{background:repeating-linear-gradient(90deg,var(--theme-deep) 0 9px,var(--theme-accent) 9px 14px)}
+.new h2{font-size:clamp(22px,3.5vw,38px);margin:0}
+.new p{font-size:clamp(10px,1.3vw,14px);line-height:1.7;margin:0}
+.new .row{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:5%;text-align:left}
+.new .row>.newpic{text-align:center}
+.spread .card{border:3px dashed var(--theme-accent)}
+.new .stamp{align-self:flex-end;border:3px double var(--theme-accent);padding:12px;transform:rotate(6deg)}
+.new .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:clamp(9px,1.3vw,14px);text-align:center;align-content:center}
+.new .days .love{background:var(--theme-accent);color:#fff;border-radius:50%}
+.new li{list-style:"♡  ";line-height:2.2;font-size:clamp(10px,1.4vw,15px)}
+.community{max-width:1000px;margin:20px auto;padding:0 3%;display:grid;gap:25px}
+.community .box{background:#fce9e6;border-radius:20px;padding:20px}
+.community h2{font-family:'DM Serif Display';color:#782438;margin:0}
+.community input:not([type=checkbox]),.community select,.community textarea{display:block;width:100%;margin:8px 0;padding:10px;border:1px solid #e6b9bc;border-radius:9px;background:#fff8ee}
+#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:15px;margin-top:15px}
+#feed figure{margin:0;background:#fff;padding:8px;border-radius:8px;overflow-wrap:anywhere}
+#feed img{width:100%;display:block}
+.nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:700}
+.nav a{color:#854253;text-decoration:none}.nav a:hover{text-decoration:underline}
+.nav button{border:0;border-radius:20px;padding:8px 14px;background:#81243a;color:#fff2e6}
+html{scroll-behavior:smooth}#create,#howto,#feedback,#themeChoice,#layoutChoice{scroll-margin-top:110px}
+.new .quote{margin:auto;font-size:clamp(20px,3vw,34px);line-height:1.5}
+.new .news{border-block:4px double var(--theme-deep);font-family:'DM Serif Display';font-size:clamp(24px,5vw,52px)}
+.spread .passport{background:var(--theme-deep);color:var(--theme-paper)}.passport h2{color:var(--theme-paper)!important}
+:root{--site-deep:#87263a;--site-accent:#c45b75;--site-soft:#f6c3cb}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Berkshire Swash',cursive;font-size:36px;color:var(--site-deep);text-decoration:none;text-shadow:2px 2px var(--site-soft)}
+.logo span{color:var(--site-accent)}
+.nav a{color:#87263a;font-family:'Cormorant Garamond',serif;font-size:18px;padding:4px 2px;border-bottom:2px solid transparent}
+.nav a:hover,.nav a.on{text-decoration:none;border-bottom-color:#87263a}
+.nav button{background:none;border:0;border-radius:0;color:#87263a;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;padding:4px 2px}
+.panel h2,.preview-head h2,.community h2{font-family:'Berkshire Swash',cursive}
+.preview-area{position:relative}
+.preview-area::before{content:"🎀";position:absolute;top:35px;left:-8px;font-size:52px;z-index:6;transform:rotate(-18deg);pointer-events:none}
+.community{display:none;max-width:700px;min-height:60vh;margin:40px auto}
+.community .box{padding:32px;line-height:1.8}
+body[data-view=howto] #howto,body[data-view=feedback] #feedback{display:block}
+body[data-view=howto] .layout,body[data-view=feedback] .layout{display:none}
+.logo{display:block;font-family:serif;font-size:28px;text-shadow:none;color:#87263a;line-height:1}
+.logo small{display:block;font-size:11px;letter-spacing:2px;text-align:right;margin-top:3px}
+.nav a{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px}
+.insta{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:18px;color:#ffe8df;text-decoration:none;font-size:14px}
+.spread .new.w{background:var(--theme-deep);color:var(--theme-paper)}.spread .new.w h2,.spread .new .gv{color:inherit}
+.spread .new h2.gv,.gv{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(28px,5vw,58px);margin:0}
+.spread .new:not(.w) h2.gv{color:var(--theme-deep)}
+.lace{border:8px dotted var(--theme-soft)}
+.heart{clip-path:polygon(50% 100%,28% 82%,10% 63%,1% 44%,0 28%,6% 12%,16% 3%,28% 0,40% 4%,50% 16%,60% 4%,72% 0,84% 3%,94% 12%,100% 28%,99% 44%,90% 63%,72% 82%);border:0}
+.big{font-family:'DM Serif Display',serif;line-height:.9;font-size:clamp(90px,19vw,230px);color:var(--theme-deep)}
+.mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4%}
+.paperbox{background:#fffaf0;color:var(--theme-ink);padding:4% 6%;border:6px dotted var(--theme-soft);max-width:80%;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
+.tags span{background:var(--theme-deep);color:#fff;padding:5px 12px;font-size:clamp(10px,1.4vw,15px)}
 </style>
 </head>
 <body>
 
 <header class="topbar">
- <div class="logo">blushbook <span>♡</span></div>
- <div class="topnote">A LITTLE BOOK FULL OF LOVE & MEMORIES</div>
+ <a class="logo" href="#create">blushbook<small>by hanni</small></a>
+ <nav class="nav" aria-label="Main"><a href="#create">CREATE</a><a href="#howto">HOW TO</a><a href="#feedback">FEEDBACK</a></nav>
 </header>
 <!-- <header class="topbar">
  <div class="logo">blushbook <span>♡</span></div>
@@ -485,7 +540,7 @@ button{cursor:pointer}
  </div>
 </header> -->
 
-<main class="layout">
+<main class="layout" id="create">
 <aside class="panel">
  <h2>Let's make a memory 🎀</h2>
  <p class="sub">A scrapbook made with all your favourite little things.</p>
@@ -507,6 +562,14 @@ button{cursor:pointer}
     <option value="polaroids">10 — Polaroid wall</option>
     <option value="envelope">11 — Open when...</option>
     <option value="playlist">12 — Our soundtrack</option>
+    <option value="postcard">13 — Postcard to you</option>
+    <option value="thennow">14 — Then &amp; now</option>
+    <option value="calendar">15 — The day we began</option>
+    <option value="bucket">16 — Our bucket list</option>
+    <option value="quote">17 — Love quote</option>
+    <option value="news">18 — Love newspaper</option>
+    <option value="passport">19 — Passport to us</option>
+    <option value="trio">20 — Photo trio</option>
    </select>
   </div>
   <button class="action light" onclick="randomLayout()">✧ Surprise me with a layout</button>
@@ -517,6 +580,7 @@ button{cursor:pointer}
   <div class="field">
    <label>Choose a colour palette</label>
    <select id="themeChoice" onchange="changeTheme()">
+    <optgroup label="New"><option value="strawberry">Strawberry milk</option><option value="matcha">Matcha latte</option><option value="ocean">Ocean blue</option><option value="coffee">Coffee shop</option><option value="grape">Grape soda</option><option value="mono">Black & white</option></optgroup>
     <optgroup label="Warm tones">
      <option value="cherry">Cherry & butter</option><option value="peach">Peachy sunset</option><option value="terracotta">Terracotta & cream</option><option value="rosewood">Rosewood</option><option value="honey">Honey & caramel</option>
     </optgroup>
@@ -558,8 +622,10 @@ Love, always. ♡</textarea></div>
  <div class="section">
   <div class="section-title">05 / YOUR PAGES</div>
   <button class="action" onclick="addPage()">＋ Add a new scrapbook page</button>
+  <button class="action light" onclick="duplicatePage()">⧉ Duplicate this page</button>
+  <div class="two"><button class="action light" onclick="shiftPage(-1)">← Move earlier</button><button class="action light" onclick="shiftPage(1)">Move later →</button></div>
   <button class="action light" onclick="removePage()">− Remove current page</button>
-  <p style="font-size:10px;color:#a36b72;line-height:1.6">Mix all 12 layouts in one scrapbook. Every page can have its own design and message.</p>
+  <p style="font-size:10px;color:#a36b72;line-height:1.6">Mix all 32 layouts in one scrapbook. Every page can have its own design and message.</p>
  </div>
 
  <div class="section">
@@ -578,17 +644,28 @@ Love, always. ♡</textarea></div>
   </div>
  </div>
  <div class="stage"><div class="spread" id="spread"></div></div>
+ <a class="insta" href="https://instagram.com/blushbookpk" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>@blushbookpk</a>
 </section>
 </main>
 
+<section class="community" id="howto"><div class="box"><h2>How to use ♡</h2><ol><li>Pick a page design and colour theme.</li><li>Write your heading, message and names.</li><li>Click a frame to add a photo. Drag or zoom to adjust it.</li><li>Add more pages if you like.</li><li>Press Save PDF.</li></ol><p><a href="#create">← Back to my scrapbook</a></p></div></section>
+<section class="community" id="feedback">
+ <div class="box">
+  <h2>Tell us what you think 💌</h2>
+  <select id="rating"><option>5 - love it</option><option>4 - good</option><option>3 - okay</option><option>2 - not great</option><option>1 - needs work</option></select>
+  <textarea id="feedbackText" maxlength="1000" placeholder="Your feedback"></textarea>
+  <button class="action" onclick="sendFeedback(this)">Send feedback</button>
+  <p id="feedbackStatus" role="status"></p>
+ </div>
+</section>
 <div class="footer">made with love, <br>  hanni ♡</div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 
 <script>
 const defaults=[
- ['cover','Happy Anniversary ♡','To my favourite person, happy anniversary. Here is to all our little moments.'],
+ ['heartcover','Happy Anniversary ♡','To my favourite person, happy anniversary. Here is to all our little moments.'],
  ['letter','A letter to you','Thank you for being my favourite person. I hope you know how much you mean to me.'],
  ['reasons','10 Reasons Why I Love You','Your kindness. Your laugh. The little things you do. The way you make ordinary days special.'],
  ['thanks','Thank You for Everything','Thank you for choosing me every day. Thank you for being you.'],
@@ -621,7 +698,7 @@ function changeLayout(){
  render();
 }
 function randomLayout(){
- const choices=['cover','letter','reasons','thanks','memories','final','film','ticket','magazine','polaroids','envelope','playlist'];
+ const choices=[...document.getElementById('layoutChoice').options].map(o=>o.value);
  pages[current].layout=choices[Math.floor(Math.random()*choices.length)];
  document.getElementById('layoutChoice').value=pages[current].layout;
  render();
@@ -640,44 +717,22 @@ function movePage(n){
  savePage();current=Math.max(0,Math.min(pages.length-1,current+n));
  loadPage();render();
 }
-function uploadPhotos(e){
-  const files = [...e.target.files].filter(f => f.type.startsWith('image/'));
-  if (!files.length) return;
-
-  files.forEach(file => {
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const src = ev.target.result;
-      photos.push(src);
-
-      // Pehle current page, phir baqi pages ke khali slots mein save kare
-      const p = pages[current];
-      ensurePageSlots(p);
-      const selectors = [
-        '.cover .mainphoto','.cover .mini','.vinyl .recordphoto','.reasons .grid .photo',
-        '.thanks .pic','.memories .memorygrid .photo','.final .pic','.film .strip .photo',
-        '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo'
-      ];
-      const frames = [...document.querySelectorAll('#spread ' + selectors.join(', #spread '))];
-      let placed = false;
-      for (let i = 0; i < frames.length; i++) {
-        if (!p.slots[i] || !p.slots[i].src) {
-          p.slots[i] = { src, scale: 1, x: 0, y: 0 };
-          placed = true;
-          break;
-        }
-      }
-      if (!placed && frames.length) {
-        p.slots[0] = { src, scale: 1, x: 0, y: 0 };
-      }
-
-      document.getElementById('photoCount').textContent = photos.length + ' photos uploaded ♡';
-      bindPhotoSlots();
-    };
-    reader.readAsDataURL(file);
-  });
+const slotCounts={cover:2,letter:1,reasons:3,thanks:3,memories:6,final:1,film:4,ticket:1,magazine:1,polaroids:6,envelope:0,playlist:0,postcard:1,thennow:2,calendar:1,bucket:2,quote:1,news:1,passport:1,trio:3};
+async function uploadPhotos(e){
+ const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));
+ const srcs=await Promise.all(files.map(f=>new Promise(done=>{const r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f);})));
+ photos.push(...srcs);
+ const queue=[...srcs];
+ for(let k=0;k<pages.length;k++){
+  const p=pages[(current+k)%pages.length];
+  for(let i=0;i<slotCounts[p.layout]&&queue.length;i++){
+   if(!p.slots[i]||!p.slots[i].src)p.slots[i]={src:queue.shift(),scale:1,x:0,y:0};
+  }
+ }
+ render();
+ document.getElementById('photoCount').textContent=photos.length+' photos uploaded ♡';
+ if(queue.length)alert(queue.length+' photos did not fit. Add more pages and upload those again ♡');
 }
-
 function clearPhotos(){
  photos=[];
  pages.forEach(p=>p.slots={});
@@ -686,6 +741,12 @@ function clearPhotos(){
  render();
 }
 const themes={
+strawberry:{bg:'#fbe3e6',paper:'#fff6f5',accent:'#e0647c',deep:'#9c2f49',soft:'#f7c3cc',ink:'#453b3f',dot:'#e0647c',gold:'#d7b07a'},
+matcha:{bg:'#e8edd8',paper:'#faf8ea',accent:'#8ca365',deep:'#506334',soft:'#d3ddb6',ink:'#453b3f',dot:'#8ca365',gold:'#d7b07a'},
+ocean:{bg:'#dcebf2',paper:'#f4fafb',accent:'#4c93b5',deep:'#245a75',soft:'#bcdbe8',ink:'#453b3f',dot:'#4c93b5',gold:'#d7b07a'},
+coffee:{bg:'#ebe0d4',paper:'#faf4ec',accent:'#9d775a',deep:'#5a3d2b',soft:'#d9c3ad',ink:'#453b3f',dot:'#9d775a',gold:'#d7b07a'},
+grape:{bg:'#eadcf0',paper:'#faf4fc',accent:'#9459ab',deep:'#59276d',soft:'#d8bde4',ink:'#453b3f',dot:'#9459ab',gold:'#d7b07a'},
+mono:{bg:'#e8e8e8',paper:'#fafafa',accent:'#666666',deep:'#222222',soft:'#d0d0d0',ink:'#453b3f',dot:'#666666',gold:'#d7b07a'},
 cherry:{bg:'#f5e8dc',paper:'#fff2df',accent:'#b94e62',deep:'#762137',soft:'#f1c5c8',ink:'#583b37',dot:'#c77b88',gold:'#d7a66f'},
 peach:{bg:'#f7e5d8',paper:'#fff5e9',accent:'#d77f68',deep:'#914b43',soft:'#f3c7b2',ink:'#62433d',dot:'#d99a83',gold:'#c99a61'},
 terracotta:{bg:'#eee0d0',paper:'#fbf0df',accent:'#b96c50',deep:'#754337',soft:'#dfb49d',ink:'#59423a',dot:'#c98b70',gold:'#c69a63'},
@@ -730,7 +791,7 @@ function bindPhotoSlots(){
  const selectors=[
   '.cover .mainphoto','.cover .mini','.vinyl .recordphoto','.reasons .grid .photo',
   '.thanks .pic','.memories .memorygrid .photo','.final .pic','.film .strip .photo',
-  '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo'
+  '.ticket .ticketphoto','.magazine .magphoto','.polaroids .polaroid .photo','.newpic'
  ];
  const frames=[...document.querySelectorAll('#spread '+selectors.join(', #spread '))];
  frames.forEach((el,idx)=>{
@@ -749,6 +810,7 @@ function bindPhotoSlots(){
   }
   el.onclick=(e)=>{
    if(e.target.closest('.crop-bar'))return;
+   if(el.dataset.moved){delete el.dataset.moved;return;}
    document.querySelectorAll('.photo-slot.active-slot').forEach(x=>x.classList.remove('active-slot'));
    el.classList.add('active-slot');
    activeSlot={pageIndex:current,slotIndex:idx,el};
@@ -766,6 +828,7 @@ function bindPhotoSlots(){
    };
    img.onpointermove=(e)=>{
     if(!dragging)return;
+    if(Math.abs(e.clientX-startX-(slot.x||0))+Math.abs(e.clientY-startY-(slot.y||0))>2)el.dataset.moved='1';
     slot.x=e.clientX-startX;
     slot.y=e.clientY-startY;
     applyCropStyle(img,slot);
@@ -967,131 +1030,72 @@ function render(){
    <div class="hand red" style="font-size:21px">${from}</div>
   </div>
  </div>`;break;
+ case 'postcard':
+ html=`<div class="new card"><div class="tiny">POSTCARD • WITH LOVE</div><div class="row"><div class="newpic">♡</div>
+  <div><div class="stamp tiny" style="float:right">LOVE<br>MAIL ♡</div><br style="clear:both"><h2 class="script">${h}</h2><p class="script">${m}</p><p class="hand">To: ${to}<br>From: ${from}</p></div></div></div>`;break;
+ case 'thennow':
+ html=`<div class="new"><h2 class="script">${h}</h2><div class="row"><div class="newpic" style="transform:rotate(-2deg)">♡</div><div class="newpic" style="transform:rotate(2deg)">♡</div></div>
+  <div class="row" style="flex:none;min-height:auto;text-align:center"><span class="hand">then ♡</span><span class="hand">now ♡</span></div><p class="script">${m}</p></div>`;break;
+ case 'calendar':
+ html=`<div class="new"><h2 class="script">${h}</h2><div class="row"><div class="newpic">♡</div><div class="days">${['M','T','W','T','F','S','S'].map(d=>`<b>${d}</b>`).join('')}${Array.from({length:31},(_,i)=>`<span class="${i+1===(p.day||14)?'love':''}" onclick="pages[current].day=${i+1};render()" style="cursor:pointer">${i+1}</span>`).join('')}</div></div><p class="script">${m}</p><div class="hand">${from}</div></div>`;break;
+ case 'bucket':
+ html=`<div class="new"><h2 class="script">${h}</h2><div class="row"><ul>${p.message.split(/[.!?\n]/).filter(x=>x.trim()).slice(0,8).map(x=>`<li>${safe(x.trim())}</li>`).join('')}</ul>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:12px;min-height:0"><div class="newpic">♡</div><div class="newpic">♡</div></div></div><div class="hand">${to} + ${from}</div></div>`;break;
+ case 'quote':
+ html=`<div class="new polkas"><h2 class="script">${h}</h2><div class="quote script">“${m}”</div><div class="newpic" style="width:30%;height:34%;margin:auto">♡</div><div class="hand">${from}</div></div>`;break;
+ case 'news':
+ html=`<div class="new"><div class="news">THE DAILY LOVE</div><h2 class="script">${h}</h2><div class="row"><div class="newpic">♡</div><div style="columns:1"><p>${m}</p><p class="hand">Reported by ${from}</p></div></div></div>`;break;
+ case 'passport':
+ html=`<div class="new passport"><div class="tiny">PASSPORT TO US</div><h2 class="script">${h}</h2><div class="row"><div class="newpic">♡</div><div><p>Name: ${to}</p><p>Status: loved forever</p><p>Issued by: ${from}</p><p class="script">${m}</p></div></div></div>`;break;
+ case 'trio':
+ html=`<div class="new striped" style="color:#fff"><h2 class="script" style="color:#fff">${h}</h2><div class="row" style="grid-template-columns:1fr 1fr 1fr;gap:3%">${[-3,2,-2].map(r=>`<div class="newpic" style="transform:rotate(${r}deg)">♡</div>`).join('')}</div><p class="script">${m}</p><div class="hand">${from}</div></div>`;break;
+ default: html=extra(p,h,m,to,from);
  }
  document.getElementById('spread').innerHTML=html;
  applyTheme();
  document.getElementById('pageCount').textContent=(current+1)+' / '+pages.length;
  bindPhotoSlots();
 }
-async function downloadPDF() {
-    const btn = document.querySelector('.action.gold');
-    const oldText = btn?.textContent;
-
-    try {
-        if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'Preparing scrapbook...';
-        }
-
-        await document.fonts.ready;
-
-        const { jsPDF } = window.jspdf;
-
-        const pdf = new jsPDF({
-            orientation: 'landscape',
-            unit: 'mm',
-            format: 'a4',
-            compress: true
-        });
-
-        const spread = document.getElementById('spread');
-
-        const originalPage = current;
-
-        for (let i = 0; i < pages.length; i++) {
-
-            if (i !== current) {
-                current = i;
-                loadPage();
-                render();
-
-                await new Promise(resolve =>
-                    requestAnimationFrame(() =>
-                        requestAnimationFrame(resolve)
-                    )
-                );
-            }
-
-            const page = document.getElementById('spread');
-
-            // Wait for every photo to finish loading
-            await Promise.all(
-                [...page.querySelectorAll('img')].map(img => {
-                    if (img.complete) return Promise.resolve();
-
-                    return new Promise(resolve => {
-                        img.onload = resolve;
-                        img.onerror = resolve;
-                    });
-                })
-            );
-
-            const rect = page.getBoundingClientRect();
-
-            const canvas = await html2canvas(page, {
-                scale: 3,
-                width: rect.width,
-                height: rect.height,
-                x: 0,
-                y: 0,
-                backgroundColor: null,
-                useCORS: true,
-                allowTaint: false,
-                logging: false,
-                imageTimeout: 0,
-                foreignObjectRendering: false,
-                scrollX: -window.scrollX,
-                scrollY: -window.scrollY,
-
-                ignoreElements: element =>
-                    element.classList?.contains('crop-bar')
-            });
-
-            const image = canvas.toDataURL('image/png');
-
-            if (i > 0) {
-                pdf.addPage('a4', 'landscape');
-            }
-
-            const pw = 297;
-            const ph = 210;
-
-            const scale = Math.min(
-                pw / canvas.width,
-                ph / canvas.height
-            );
-
-            const w = canvas.width * scale;
-            const h = canvas.height * scale;
-
-            pdf.addImage(
-                image,
-                'PNG',
-                (pw - w) / 2,
-                (ph - h) / 2,
-                w,
-                h
-            );
-
-            canvas.width = 0;
-            canvas.height = 0;
-        }
-
-        current = originalPage;
-        loadPage();
-        render();
-
-        pdf.save('blushbook.pdf');
-
-    } catch (error) {
-        console.error(error);
-        alert('PDF export failed: ' + error.message);
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.textContent = oldText || '↓ Save scrapbook as PDF';
-        }
-    }
+async function downloadPDF(){
+ const btn=document.querySelector('.action.gold');
+ const oldText=btn.textContent;
+ const originalPage=current;
+ if(document.body.dataset.view!=='create'){location.hash='create';showView();}
+ try{
+  btn.disabled=true;
+  btn.textContent='Preparing scrapbook...';
+  savePage();
+  await document.fonts.ready;
+  const {jsPDF}=window.jspdf;
+  let pdf;
+  for(let i=0;i<pages.length;i++){
+   current=i;loadPage();render();
+   const page=document.getElementById('spread');
+   await Promise.all([...page.querySelectorAll('img')].map(img=>img.decode().catch(()=>{})));
+   const width=page.offsetWidth,height=page.offsetHeight;
+   const options={
+    width,height,pixelRatio:3,quality:0.95,
+    style:{boxShadow:'none',margin:'0'},
+    filter:node=>!node.classList?.contains('crop-bar')
+   };
+   await htmlToImage.toJpeg(page,options); // first pass warms up images (needed on Safari)
+   const image=await htmlToImage.toJpeg(page,options);
+   // PDF page has the same shape as the scrapbook page, so no borders or stretching
+   const size=[297,297*height/width];
+   const orientation=width>=height?'landscape':'portrait';
+   if(!pdf)pdf=new jsPDF({orientation,unit:'mm',format:size,compress:true});
+   else pdf.addPage(size,orientation);
+   pdf.addImage(image,'JPEG',0,0,pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight());
+  }
+  pdf.save('blushbook.pdf');
+ }catch(error){
+  console.error(error);
+  alert('PDF export failed: '+(error.message||'could not draw a page'));
+ }finally{
+  current=originalPage;loadPage();render();
+  btn.disabled=false;
+  btn.textContent=oldText;
+ }
 }
 function resetAll(){
  if(!confirm('Start a brand new Blushbook?'))return;
@@ -1103,8 +1107,84 @@ function resetAll(){
  document.getElementById('photos').value='';
  loadPage();render();
 }
+function showView(){
+ const h=location.hash.slice(1),view=h==='howto'||h==='feedback'?h:'create';
+ document.body.dataset.view=view;
+ document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+(h||'create')));
+ if(view!=='create'||h==='create'||!h)scrollTo(0,0);else document.getElementById(h)?.scrollIntoView();
+}
+addEventListener('hashchange',showView);showView();
+// reference-style designs
+const extraLayouts=[['heartcover','Heart cover',1],['number','Big number',1],['wish','Make a wish',0],['seal','Sealed letter',0],['twenty','Reasons you are special',0],['remind','Reminds me of you',6],['hopes','I hope life gives you',0],['locket','Heart locket',2],['booth','Photo booth',4],['song','Favourite songs',1],['stamp','Love stamps',2],['petals','My hopes for you',0]];
+extraLayouts.forEach(([id,name,n],i)=>{slotCounts[id]=n;document.getElementById('layoutChoice').add(new Option((21+i)+' — '+name,id));});
+function extra(p,h,m,to,from){
+ const pc=(c='',st='')=>`<div class="newpic ${c}" style="${st}">♡</div>`;
+ const items=p.message.split(/[.!?,\n]/).filter(x=>x.trim()).slice(0,20).map(x=>safe(x.trim()));
+ const title=`<h2 class="gv">${h}</h2>`,sign=`<div class="gv" style="font-size:28px">${from}</div>`;
+ const page=(c,body)=>`<div class="new ${c}">${body}</div>`;
+ switch(p.layout){
+  case 'heartcover':return page('w lace',`<div class="tiny">✦ FOR ${to.toUpperCase()} ✦</div>${title}<div class="mid">✦${pc('heart','height:100%;aspect-ratio:1.1')}✦</div>${sign}`);
+  case 'number':{const num=(p.heading.match(/\d+/)||['1'])[0];return page('',`<div class="mid"><div class="big">${num}</div>${pc('','width:30%;height:75%;border-radius:50% 50% 0 0')}</div>${title}${sign}`);}
+  case 'wish':return page('w',`<div class="paperbox" style="border-radius:50%;margin:auto"><h2 class="gv" style="color:var(--theme-deep)">make a wish!</h2></div><div style="font-size:clamp(70px,13vw,150px)">🎂</div>${title}<p>${m}</p>`);
+  case 'seal':return page('w',`${title}<div class="mid"><div class="paperbox"><p class="script">${m}</p>${sign}<div style="font-size:40px;color:#9c2f49">❦</div></div></div><p class="tiny">SEALED FOR ${to.toUpperCase()}</p>`);
+  case 'twenty':return page('lace',`${title}<div class="tiny">WHY YOU ARE SPECIAL</div><ol style="flex:1;text-align:left;columns:2;line-height:2;margin:0;overflow:hidden">${items.map(x=>`<li>${x}</li>`).join('')}</ol>${sign}`);
+  case 'remind':return page('w',`${title}<div class="mid" style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px;align-items:stretch;justify-content:stretch">${pc().repeat(6)}</div><div class="gv" style="font-size:30px">remind me of you</div>`);
+  case 'hopes':return page('',`<h2 class="gv">i hope life gives you</h2><div class="mid tags">${items.map(x=>`<span>${x}</span>`).join('')}</div><div style="font-size:48px">🎁 🎀 🎁</div>${sign}`);
+  case 'locket':return page('w',`${title}<div class="mid">${pc('heart','width:42%;aspect-ratio:1.1;background:#fff')}${pc('heart','width:42%;aspect-ratio:1.1')}</div><p class="script">${m}</p>${sign}`);
+  case 'booth':return page('',`${title}<div class="mid" style="background:var(--theme-deep);padding:3%">${pc('','flex:1;height:100%').repeat(4)}</div><p class="script">${m}</p>${sign}`);
+  case 'song':return page('lace',`${title}<div class="mid"><div style="height:90%;aspect-ratio:1;border-radius:50%;background:#222;display:grid;place-items:center">${pc('','width:45%;aspect-ratio:1;border-radius:50%')}</div><ol style="text-align:left;line-height:2.4">${items.slice(0,5).map(x=>`<li>${x}</li>`).join('')}</ol></div>${sign}`);
+  case 'stamp':return page('w',`${title}<div class="mid">${pc('','width:36%;height:90%;border:10px dotted #fff;transform:rotate(-5deg)')}${pc('','width:36%;height:90%;border:10px dotted #fff;transform:rotate(5deg)')}</div><p class="script">${m}</p>${sign}`);
+  case 'petals':return page('',`${title}<div class="mid" style="flex-wrap:wrap">${items.slice(0,6).map(x=>`<div class="heart" style="width:27%;aspect-ratio:1.15;background:var(--theme-deep);color:#fff;display:grid;place-items:center;padding:4%;font-size:clamp(9px,1.3vw,14px)">${x}</div>`).join('')}</div>${sign}`);
+ }
+ return '';
+}
+function duplicatePage(){savePage();pages.splice(current+1,0,JSON.parse(JSON.stringify(pages[current])));current++;loadPage();render();}
+function shiftPage(n){
+ const t=current+n;if(t<0||t>=pages.length)return;
+ savePage();[pages[current],pages[t]]=[pages[t],pages[current]];current=t;loadPage();render();
+}
+// auto-save in this browser (IndexedDB holds large photos)
+let db,saveTimer;
+const field=id=>document.getElementById(id);
+function queueSave(){
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>{if(db)db.transaction('book','readwrite').objectStore('book').put({pages,current,photos,selectedTheme,to:field('to').value,from:field('from').value},'main');},600);
+}
+['input','change','click','pointerup'].forEach(t=>document.addEventListener(t,queueSave));
 makePages();loadPage();render();
+try{
+ const open=indexedDB.open('blushbook',1);
+ open.onupgradeneeded=()=>open.result.createObjectStore('book');
+ open.onsuccess=()=>{
+  const get=open.result.transaction('book').objectStore('book').get('main');
+  get.onsuccess=()=>{
+   const d=get.result;db=open.result;
+   if(!d)return;
+   ({pages,current,photos,selectedTheme}=d);
+   field('to').value=d.to;field('from').value=d.from;
+   if(photos.length)field('photoCount').textContent=photos.length+' photos uploaded ♡';
+   loadPage();render();
+  };
+ };
+}catch(err){console.warn('Auto-save unavailable',err);}
 </script>
 
+<script>
+// PUT YOUR EMAIL HERE: feedback is sent to this address
+const FEEDBACK_EMAIL='blushbooksupport@gmail.com';
+async function sendFeedback(btn){
+ const text=document.getElementById('feedbackText'),status=document.getElementById('feedbackStatus');
+ if(!text.value.trim()){status.textContent='Write something first ♡';return;}
+ if(!FEEDBACK_EMAIL.includes('@')&&FEEDBACK_EMAIL.length<20){status.textContent='Feedback is not set up yet.';return;}
+ btn.disabled=true;status.textContent='Sending...';
+ try{
+  const r=await fetch('https://formsubmit.co/ajax/'+FEEDBACK_EMAIL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({rating:document.getElementById('rating').value,message:text.value.trim(),_subject:'Blushbook feedback'})});
+  const d=await r.json();
+  if(String(d.success)!=='true')throw new Error(d.message);
+  text.value='';status.textContent='Thank you for your feedback ♡';
+ }catch(e){console.error(e);status.textContent='That did not send. Please try again.';}
+ btn.disabled=false;
+}
+</script>
 </body>
 </html>
